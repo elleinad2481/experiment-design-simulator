@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENT 250 · Experiment Design Simulator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&display=swap');
+:root{
+  --navy:#0D1B2A;--slate:#1A2E45;--slate-mid:#243b55;
+  --gold:#C9A84C;--gold-light:#E8C97A;
+  --cream:#F7F3EC;--cream-dark:#EDE8DF;
+  --text:#1A1A1A;--muted:#5A6475;
+  --success:#1E7D57;--success-light:#E3F5EE;
+  --danger:#B03030;--danger-light:#FAEAEA;
+  --info:#2A5A9A;--info-light:#E8F0FA;--info-mid:#1A4A8A;
+  --border:#D8D0C4;--radius:8px;
+  --shadow:0 4px 24px rgba(13,27,42,.09);
+  --shadow-lg:0 8px 40px rgba(13,27,42,.16);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--text);font-size:15px;line-height:1.67}
+
+/* HEADER */
+.site-header{background:var(--navy);position:sticky;top:0;z-index:100;border-bottom:2px solid var(--gold)}
+.hdr{max-width:940px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:16px}
+.hdr-badge{background:var(--gold);color:var(--navy);font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:4px}
+.hdr-title{color:#fff;font-family:'DM Serif Display',serif;font-size:18px}
+.hdr-title span{color:var(--gold-light);font-style:italic}
+
+/* LAYOUT */
+.main{max-width:900px;margin:0 auto;padding:40px 24px 100px}
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:40px;margin-bottom:28px}
+.card-phase{font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.card-title{font-family:'DM Serif Display',serif;font-size:27px;color:var(--navy);margin-bottom:10px;line-height:1.2}
+.card-sub{color:var(--muted);margin-bottom:24px;font-size:14.5px}
+.divider{border:none;border-top:1px solid var(--border);margin:24px 0}
+
+/* ── PHASE 1 ──────────────────────── */
+.concept-index{background:var(--cream-dark);border-radius:10px;padding:16px 20px;margin-bottom:24px;border:1px solid var(--border)}
+.ci-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.ci-pills{display:flex;flex-wrap:wrap;gap:8px}
+.ci-pill{background:#fff;border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:500}
+
+.scenario-nav{display:flex;align-items:center;justify-content:space-between;background:var(--slate);border-radius:10px;padding:14px 20px;margin-bottom:22px}
+.sn-label{color:#94A3B8;font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.1em}
+.sn-dots{display:flex;gap:8px;align-items:center}
+.sn-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.18);transition:all .25s}
+.sn-dot.done{background:var(--gold)}.sn-dot.active{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.sn-count{color:#94A3B8;font-size:13px;font-weight:600}
+.concept-tag{display:inline-block;background:rgba(201,168,76,.15);color:var(--gold-light);border:1px solid rgba(201,168,76,.3);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:10px}
+.sc-title{font-family:'DM Serif Display',serif;font-size:20px;color:var(--navy);margin-bottom:16px}
+.scenario-box{background:var(--slate);border-radius:10px;padding:22px 26px;margin-bottom:18px;color:#CBD5E1;font-size:14.5px}
+.scenario-box h3{color:#fff;font-family:'DM Serif Display',serif;font-size:17px;margin-bottom:10px;font-weight:normal}
+.scenario-box p{line-height:1.65}
+.sc-followup{margin-top:14px;font-style:italic;color:#94A3B8;font-size:13.5px;border-top:1px solid rgba(255,255,255,.1);padding-top:12px}
+.exp-table{width:100%;border-collapse:separate;border-spacing:0 5px;margin-top:14px}
+.exp-table th{text-align:left;font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-light);padding:0 12px 4px}
+.exp-table td{background:rgba(255,255,255,.07);padding:10px 14px;font-size:13.5px}
+.exp-table td:first-child{border-radius:6px 0 0 6px}
+.exp-table td:last-child{border-radius:0 6px 6px 0}
+
+.flaw-prompt{background:linear-gradient(135deg,#FFFAED,#FFF4D4);border:1.5px solid var(--gold);border-radius:10px;padding:18px 22px;margin-bottom:18px}
+.flaw-q{font-weight:600;color:#7A5500;margin-bottom:14px;font-size:14.5px}
+.flaw-chips{display:flex;flex-wrap:wrap;gap:10px}
+.flaw-chip,.analysis-chip{background:#fff;border:2px solid var(--border);border-radius:7px;padding:10px 20px;font-size:14px;font-weight:500;cursor:pointer;transition:all .17s;color:var(--text);font-family:'DM Sans',sans-serif;text-align:left}
+.flaw-chip:hover:not(:disabled),.analysis-chip:hover:not(:disabled){border-color:var(--navy);background:#F5F7FA;transform:translateY(-1px)}
+.flaw-chip:disabled,.analysis-chip:disabled{cursor:not-allowed}
+.flaw-chip.wrong,.analysis-chip.wrong{border-color:var(--danger);background:var(--danger-light);color:var(--danger);animation:shake .35s ease}
+.flaw-chip.correct,.analysis-chip.correct{border-color:var(--success);background:var(--success-light);color:var(--success)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.wrong-hint{margin-top:12px;font-size:13px;color:var(--danger);font-style:italic;display:none;line-height:1.55}
+.wrong-hint.show{display:block}
+.lesson-box{border-radius:10px;padding:20px 24px;margin-top:18px;display:none;border-left:4px solid var(--success);background:var(--success-light)}
+.lesson-box.show{display:block;animation:fadeUp .4s ease}
+.lesson-tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--success);margin-bottom:8px}
+.lesson-concept{font-family:'DM Serif Display',serif;font-size:19px;color:#145C3C;margin-bottom:10px}
+.lesson-body,.lesson-text{font-size:14px;color:#1A4A33;line-height:1.68}
+.lesson-rule{margin-top:12px;background:#fff;border-radius:7px;padding:12px 16px;font-size:13.5px;color:var(--navy);border-left:3px solid var(--gold);font-weight:500}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PHASE 1.5 ────────────────────── */
+.p15-intro{background:linear-gradient(135deg,var(--slate),var(--navy));border-radius:12px;padding:22px 28px;margin-bottom:24px}
+.p15-intro h3{color:var(--gold-light);font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:8px;font-weight:normal}
+.p15-intro p{color:#94A3B8;font-size:14px;line-height:1.65}
+.p15-intro strong{color:#CBD5E1}
+
+.p15-progress{display:flex;align-items:center;gap:10px;margin-bottom:24px;background:var(--cream-dark);border-radius:10px;padding:14px 20px;border:1px solid var(--border)}
+.p15-label{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.p15-dots{display:flex;gap:8px;margin-left:auto}
+.p15-dot{width:10px;height:10px;border-radius:50%;background:rgba(13,27,42,.15);transition:all .25s}
+.p15-dot.done{background:var(--success)}.p15-dot.active{background:var(--info);box-shadow:0 0 0 3px rgba(42,90,154,.2)}
+
+.brief-section{background:#fff;border:1.5px solid var(--border);border-radius:12px;margin-bottom:20px;overflow:hidden}
+.brief-section.analyzed{border-color:var(--success);border-left:4px solid var(--success)}
+.brief-section-header{padding:16px 22px;background:var(--navy);display:flex;align-items:center;justify-content:space-between}
+.bs-title{color:#fff;font-size:13px;font-weight:700;letter-spacing:.05em}
+.bs-badge{background:var(--success);color:#fff;font-size:11px;font-weight:700;padding:2px 10px;border-radius:20px;display:none}
+.brief-section.analyzed .bs-badge{display:inline-block}
+.brief-body{padding:22px}
+.brief-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;background:var(--cream-dark);border-radius:8px;padding:16px}
+.bm-item{}
+.bm-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:2px}
+.bm-value{font-size:13.5px;color:var(--text);font-weight:500}
+.brief-field{margin-bottom:14px}
+.brief-field-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+.brief-field-value{font-size:14px;color:var(--text);line-height:1.65;background:#FAFAF8;border:1px solid var(--border);border-radius:6px;padding:10px 14px}
+.brief-note{background:var(--info-light);border:1px solid #BDD1F0;border-radius:8px;padding:12px 16px;margin-top:14px;font-size:13px;color:var(--info-mid);line-height:1.6}
+.brief-note strong{color:var(--info)}
+
+.brief-table-wrap{overflow-x:auto;margin:14px 0}
+.brief-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.brief-table th{text-align:left;background:var(--navy);color:var(--gold-light);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:10px 14px}
+.brief-table th:first-child{border-radius:6px 0 0 0}
+.brief-table th:last-child{border-radius:0 6px 0 0}
+.brief-table td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55}
+.brief-table tr:last-child td{border-bottom:none}
+.brief-table tr:nth-child(even) td{background:#F9F9F7}
+.bt-type-label{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em}
+.bt-ind{background:#EEF2FF;color:#3A5ABB}
+.bt-dep{background:#FFF3EE;color:#A0430D}
+.bt-ctrl{background:var(--success-light);color:var(--success)}
+.bt-conf{background:#FFF8EC;color:#8A6200}
+
+.suggestion-box{background:#FFF8EC;border:1.5px solid #E8C97A;border-radius:8px;padding:14px 18px;margin-top:14px}
+.suggestion-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#8A6200;margin-bottom:6px}
+.suggestion-box p{font-size:13.5px;color:#5C3D00;line-height:1.6;font-style:italic}
+.snapshot-box{background:var(--slate);border-radius:8px;padding:16px 20px;margin:14px 0;color:#CBD5E1;font-size:13.5px}
+.snapshot-box h5{color:var(--gold-light);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.snapshot-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.snapshot-row:last-child{border-bottom:none}
+.snapshot-group{font-size:13px;color:#94A3B8}
+.snapshot-rate{font-size:14px;font-weight:700;color:#fff}
+.snapshot-diff{font-size:13px;color:var(--gold-light)}
+
+.analysis-prompt{background:linear-gradient(135deg,#EEF4FF,#E0EAFF);border:1.5px solid #BDD1F0;border-radius:10px;padding:18px 22px;margin-bottom:18px}
+.analysis-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--info);margin-bottom:8px}
+.analysis-q{font-weight:600;color:var(--info-mid);margin-bottom:14px;font-size:14.5px;line-height:1.55}
+.analysis-chips{display:flex;flex-direction:column;gap:10px}
+.analysis-chip{width:100%}
+
+.p15-section-divider{display:flex;align-items:center;gap:12px;margin:24px 0}
+.p15-section-divider::before,.p15-section-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.p15-divider-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);white-space:nowrap}
+
+/* ── PROGRESS BAR (Phase 2) ──────── */
+.progress-steps{display:flex;align-items:flex-start;margin-bottom:36px}
+.progress-step{display:flex;flex-direction:column;align-items:center;flex:1;position:relative}
+.progress-step:not(:last-child)::after{content:'';position:absolute;top:15px;left:50%;width:100%;height:2px;background:var(--border);z-index:0;transition:background .3s}
+.progress-step.done:not(:last-child)::after{background:var(--gold)}
+.step-dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--muted);position:relative;z-index:1;transition:all .25s}
+.progress-step.active .step-dot{border-color:var(--navy);background:var(--navy);color:#fff;box-shadow:0 0 0 4px rgba(13,27,42,.1)}
+.progress-step.done .step-dot{border-color:var(--gold);background:var(--gold);color:var(--navy)}
+.step-label{font-size:10px;color:var(--muted);margin-top:6px;text-align:center;font-weight:500;line-height:1.3}
+.progress-step.active .step-label{color:var(--navy);font-weight:700}
+.progress-step.done .step-label{color:#8A7030}
+
+/* FORM */
+.form-step{display:none;animation:fadeUp .35s ease}.form-step.active{display:block}
+.field-group{margin-bottom:22px}
+.field-label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:5px}
+.field-hint{font-size:12.5px;color:var(--muted);margin-bottom:8px;font-style:italic;line-height:1.55}
+input[type="text"],textarea{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:14.5px;color:var(--text);background:#FAFAF8;transition:border-color .18s,box-shadow .18s;resize:vertical;outline:none}
+input[type="text"]:focus,textarea:focus{border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(13,27,42,.08)}
+textarea{min-height:88px}
+.step-intro{background:linear-gradient(to right,var(--slate),var(--slate-mid));border-radius:10px;padding:18px 22px;margin-bottom:24px;display:flex;gap:16px;align-items:flex-start}
+.si-icon{font-size:26px;flex-shrink:0;padding-top:2px}
+.si-text h4{color:var(--gold-light);font-size:14px;font-weight:600;margin-bottom:5px}
+.si-text p{color:#94A3B8;font-size:13.5px;line-height:1.6}
+.hyp-bar{background:var(--slate);border-radius:10px;padding:16px 20px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hyp-pill{background:rgba(201,168,76,.2);color:var(--gold-light);border:1px solid rgba(201,168,76,.35);border-radius:20px;padding:3px 12px;font-size:13px;font-weight:600}
+.hyp-sep{color:#64748B;font-size:13px;font-style:italic}
+.null-box{background:var(--info-light);border:1px solid #BDD1F0;border-radius:9px;padding:16px 20px;margin-bottom:20px}
+.null-box h5{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--info);margin-bottom:8px}
+.nb-intro{font-size:13px;color:var(--info);margin-bottom:10px;line-height:1.55}
+.null-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.null-item label{font-size:12px;font-weight:600;color:var(--info);display:block;margin-bottom:4px}
+.null-item textarea{min-height:62px;font-size:13.5px}
+.vars-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.var-box{background:#F8FAFF;border:1.5px solid var(--border);border-radius:10px;padding:16px}
+.var-box:nth-child(1){border-top:3px solid #3A5ABB}.var-box:nth-child(1) .vb-label{color:#3A5ABB}
+.var-box:nth-child(2){border-top:3px solid #A0430D}.var-box:nth-child(2) .vb-label{color:#A0430D}
+.var-box:nth-child(3){border-top:3px solid var(--success)}.var-box:nth-child(3) .vb-label{color:var(--success)}
+.vb-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;display:block}
+.vb-desc{font-size:12px;color:var(--muted);margin-bottom:10px;font-style:italic;line-height:1.5}
+.conf-box{background:#FFF8EC;border:1.5px solid #E8C97A;border-radius:10px;padding:18px 20px;margin-top:18px}
+.conf-label{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8A6200;margin-bottom:8px}
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.type-card{border:2px solid var(--border);border-radius:12px;cursor:pointer;transition:all .2s;background:#fff;overflow:hidden}
+.type-card:hover:not(.sel){border-color:var(--slate-mid);transform:translateY(-2px);box-shadow:var(--shadow)}
+.type-card.sel{border-color:var(--navy);box-shadow:0 0 0 3px rgba(13,27,42,.1)}
+.tc-top{padding:18px 18px 14px}
+.tc-icon{font-size:24px;margin-bottom:8px}
+.tc-name{font-weight:700;font-size:14.5px;color:var(--navy);margin-bottom:6px}
+.tc-desc{font-size:12.5px;color:var(--muted);line-height:1.55}
+.tc-examples{border-top:1px solid var(--border);padding:14px 18px;background:#F9F8F6;display:none}
+.type-card.sel .tc-examples{display:block}
+.tc-examples h5{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.tc-ex{margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--border)}
+.tc-ex:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+.tc-ex-co{font-size:11.5px;font-weight:700;color:var(--navy);margin-bottom:2px}
+.tc-ex-text{font-size:12px;color:var(--muted);line-height:1.55}
+.rand-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:18px}
+.rand-card{border:2px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:all .2s;background:#fff}
+.rand-card:hover:not(.sel){border-color:var(--slate-mid)}
+.rand-card.sel{border-color:var(--navy);background:#F0F4F9;box-shadow:0 0 0 3px rgba(13,27,42,.09)}
+.rc-name{font-weight:700;font-size:13.5px;color:var(--navy);margin-bottom:5px}
+.rc-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.rc-eg{font-size:11.5px;color:var(--info);margin-top:7px;font-style:italic}
+.ethics-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.eth-item{display:flex;gap:10px;align-items:flex-start;background:#F8FAF8;border:1.5px solid var(--border);border-radius:8px;padding:12px 14px;cursor:pointer;transition:all .18s;user-select:none}
+.eth-item.on{background:var(--success-light);border-color:var(--success)}
+.eth-box{width:18px;height:18px;border-radius:4px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:1px;transition:all .18s}
+.eth-item.on .eth-box{background:var(--success);border-color:var(--success);color:#fff}
+.eth-text{font-size:13px;color:var(--text);line-height:1.5;font-weight:500}
+.eth-item.on .eth-text{color:#1A4A33}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:12px;margin-top:26px;align-items:center;flex-wrap:wrap}
+.btn{padding:12px 26px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14.5px;font-weight:600;cursor:pointer;border:none;transition:all .18s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:#162840;transform:translateY(-1px);box-shadow:0 4px 14px rgba(13,27,42,.25)}
+.btn-secondary{background:transparent;color:var(--muted);border:1.5px solid var(--border)}
+.btn-secondary:hover{border-color:var(--navy);color:var(--navy)}
+.btn-gold{background:var(--gold);color:var(--navy)}
+.btn-gold:hover{background:var(--gold-light);transform:translateY(-1px);box-shadow:0 4px 14px rgba(201,168,76,.35)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.v-msg{color:var(--danger);font-size:13px;margin-top:8px;display:none;font-weight:500}
+.v-msg.show{display:block}
+
+/* PHASE 3 */
+.fail-banner{background:linear-gradient(135deg,var(--slate),var(--navy));border-radius:12px;padding:26px 30px;margin-bottom:24px;display:flex;gap:20px;align-items:flex-start}
+.fb-icon{font-size:40px;flex-shrink:0}
+.fb-text h3{color:var(--gold-light);font-family:'DM Serif Display',serif;font-size:21px;margin-bottom:8px;font-weight:normal}
+.fb-text p{color:#94A3B8;font-size:14px;line-height:1.68}
+.fb-text strong{color:#CBD5E1}
+.refl-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.refl-card{background:var(--cream-dark);border-radius:9px;padding:16px 18px;border-left:3px solid var(--gold)}
+.rc-num{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.refl-card p{font-size:13.5px;color:var(--muted);font-style:italic;line-height:1.58}
+
+/* PHASE 4 */
+.report-tip{background:linear-gradient(135deg,#FFF9EC,#FFF3D4);border:2px solid var(--gold);border-radius:10px;padding:18px 22px;display:flex;gap:14px;align-items:flex-start;margin-bottom:22px}
+.rt-icon{font-size:24px;flex-shrink:0}
+.report-tip p{font-size:14px;color:#7A5500;line-height:1.65}
+#report-output{display:none;background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:44px;margin-top:24px;box-shadow:var(--shadow-lg)}
+#report-output.show{display:block;animation:fadeUp .4s ease}
+.rpt-header{border-bottom:3px solid var(--navy);padding-bottom:20px;margin-bottom:30px;display:flex;justify-content:space-between;align-items:flex-end}
+.rpt-header h1{font-family:'DM Serif Display',serif;font-size:26px;color:var(--navy);margin-bottom:4px}
+.rpt-sub{color:var(--muted);font-size:13px}
+.rpt-meta{text-align:right;font-size:12.5px;color:var(--muted);line-height:1.7}
+.rpt-meta strong{color:var(--navy)}
+.rpt-section{margin-bottom:28px}
+.rpt-sec-title{font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:16px}
+.rpt-field{margin-bottom:13px}
+.rpt-field-label{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.rpt-field-value{font-size:14.5px;color:var(--text);line-height:1.65}
+.rpt-hyp{background:var(--cream);padding:16px 20px;border-radius:9px;border-left:3px solid var(--gold);font-style:italic;font-size:14.5px;line-height:1.65}
+.rpt-vars{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px}
+.rpt-var{border:1.5px solid var(--border);border-radius:9px;padding:14px 16px}
+.rpt-var:nth-child(1){border-top:3px solid #3A5ABB}
+.rpt-var:nth-child(2){border-top:3px solid #A0430D}
+.rpt-var:nth-child(3){border-top:3px solid var(--success)}
+.rpt-var-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:5px}
+.rpt-var-value{font-size:13.5px;line-height:1.55}
+.rpt-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.rpt-badge{background:var(--success-light);color:var(--success);border-radius:4px;padding:3px 10px;font-size:12.5px;font-weight:600}
+.rpt-footer{border-top:2px solid var(--navy);margin-top:30px;padding-top:14px;text-align:center;font-size:12px;color:var(--muted)}
+
+@media print{
+  body{background:white!important;font-size:11.5pt;color:#000}
+  .site-header,.main>*:not(#phase4-card){display:none!important}
+  #phase4-card{display:block!important;box-shadow:none!important;border:none!important;padding:0!important}
+  .card-phase,.card-title,.card-sub,.report-tip,#gen-btn-row,#print-btn-row{display:none!important}
+  #report-output{display:block!important;border:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
+  .rpt-header{border-bottom:2pt solid #000}
+  .rpt-sec-title{color:#000!important;border-bottom:.5pt solid #999}
+  @page{margin:2.2cm}
+}
+</style>
+</head>
+<body>
+<header class="site-header"><div class="hdr"><span class="hdr-badge">ENT 250</span><h1 class="hdr-title">Experiment Design <span>Simulator</span></h1></div></header>
+<div class="main">
+
+<!-- ═══════ PHASE 1 ═══════ -->
+<div class="card" id="phase1-card">
+  <p class="card-phase">Phase 1 · Learning Sandbox</p>
+  <h2 class="card-title">Spot the Flaw</h2>
+  <p class="card-sub">Before you design your own experiment, you must recognize what makes real business experiments fail. Work through all eight scenarios — each isolates a different design flaw. Read carefully, identify the problem, unlock the lesson, then advance. All eight must be completed to proceed.</p>
+  <div class="concept-index"><p class="ci-label">Eight Concepts You'll Master</p><div class="ci-pills"><span class="ci-pill">🔊 Confounding Variable</span><span class="ci-pill">☕ One-Variable Rule</span><span class="ci-pill">🥗 Selection Bias</span><span class="ci-pill">👗 Missing Control Group</span><span class="ci-pill">💪 Sample Bias</span><span class="ci-pill">🏆 Survivorship Bias</span><span class="ci-pill">⏱ Stopping Too Early</span><span class="ci-pill">🌿 Social Desirability Bias</span></div></div>
+  <div class="scenario-nav"><span class="sn-label">Your progress</span><div class="sn-dots" id="sn-dots"></div><span class="sn-count" id="sn-count">Scenario 1 of 8</span></div>
+  <div id="scenario-container"></div>
+  <div class="btn-row" id="phase1-continue" style="display:none"><button class="btn btn-primary" id="btn-to-phase15">All 8 Complete — Continue →</button></div>
+</div>
+
+<!-- ═══════ PHASE 1.5 ═══════ -->
+<div class="card" id="phase15-card" style="display:none">
+  <p class="card-phase">Phase 1.5 · Guided Analysis</p>
+  <h2 class="card-title">A Complete Experiment Under the Microscope</h2>
+  <p class="card-sub">You've learned to spot flaws in broken experiments. Now you'll analyze a real, mostly well-designed experiment from start to finish — identifying its strongest choices, catching its remaining weaknesses, and thinking through how you'd improve it. This is the model you'll follow when designing your own.</p>
+  <div class="p15-intro">
+    <h3>The MomentBox Experiment</h3>
+    <p>MomentBox is a subscription service ($29/month) that prints and mails a curated set of 20 photos each month from subscribers' smartphone photo libraries. They have <strong>14,000 active subscribers</strong> and a current <strong>30-day renewal rate of 68%</strong>. Their team is testing whether a new personalized "preview" email — sent 5 days before each subscriber's renewal date, showing 3 sample prints being created from their own uploaded photos — outperforms their current generic reminder email.</p>
+    <p style="margin-top:10px">Read each section of their experiment brief carefully, then answer the analysis checkpoint before the next section is revealed. There are <strong>5 checkpoints</strong>.</p>
+  </div>
+  <div class="p15-progress"><span class="p15-label">Analysis progress</span><div class="p15-dots" id="p15-dots"></div></div>
+  <div id="p15-container"></div>
+  <div class="btn-row" id="p15-continue" style="display:none">
+    <button class="btn btn-primary" id="btn-p15-to-p2">Analysis Complete — Begin Designing My Experiment →</button>
+  </div>
+</div>
+
+<!-- ═══════ PHASE 2 ═══════ -->
+<div class="card" id="phase2-card" style="display:none">
+  <p class="card-phase">Phase 2 · Interactive Build</p>
+  <h2 class="card-title">Design Your Experiment</h2>
+  <p class="card-sub">Complete all seven steps. Your answers persist as you navigate — go back and revise any time.</p>
+  <div class="progress-steps">
+    <div class="progress-step active" data-s="1"><div class="step-dot">1</div><span class="step-label">Business Goal</span></div>
+    <div class="progress-step" data-s="2"><div class="step-dot">2</div><span class="step-label">Hypothesis</span></div>
+    <div class="progress-step" data-s="3"><div class="step-dot">3</div><span class="step-label">Variables</span></div>
+    <div class="progress-step" data-s="4"><div class="step-dot">4</div><span class="step-label">Experiment Type</span></div>
+    <div class="progress-step" data-s="5"><div class="step-dot">5</div><span class="step-label">Randomization</span></div>
+    <div class="progress-step" data-s="6"><div class="step-dot">6</div><span class="step-label">Logistics</span></div>
+    <div class="progress-step" data-s="7"><div class="step-dot">7</div><span class="step-label">Ethics &amp; Risk</span></div>
+  </div>
+
+  <div class="form-step active" id="step-1">
+    <div class="step-intro"><div class="si-icon">🎯</div><div class="si-text"><h4>Start with what you want to LEARN — not what you want to prove.</h4><p>Great experiments begin with genuine uncertainty. Commit in advance to following the data wherever it leads.</p></div></div>
+    <div class="field-group"><label class="field-label">What is the core business question driving this experiment?</label><p class="field-hint">Write this as a question you genuinely cannot answer right now. It must be falsifiable — data should be able to answer it yes or no.</p><textarea id="s1-q" placeholder="e.g., Does offering a 14-day free trial increase the rate at which website visitors convert to paying subscribers?"></textarea></div>
+    <div class="field-group"><label class="field-label">What is the specific business risk or opportunity behind this question?</label><p class="field-hint">Why does this question matter right now? Name the financial stake or strategic choice at hand.</p><textarea id="s1-why" placeholder="e.g., We are deciding whether to invest ~$35,000 in rebuilding our onboarding around a freemium model. We need signal before committing."></textarea></div>
+    <div class="field-group"><label class="field-label">Who is the specific target customer for this experiment?</label><p class="field-hint">Include demographics, context, and their current relationship with your product.</p><input type="text" id="s1-cust" placeholder="e.g., First-time visitors to our /pricing page, aged 25–44, arrived via paid search, no prior account."></div>
+    <div class="field-group"><label class="field-label">What is your single primary success metric?</label><p class="field-hint">One number. Be explicit about what it is and exactly how you'll measure it.</p><input type="text" id="s1-metric" placeholder="e.g., 7-day paid conversion rate (%) — tracked via Stripe webhook events."></div>
+    <p class="v-msg" id="v1">⚠ Please complete all four fields before continuing.</p>
+    <div class="btn-row"><button class="btn btn-primary" id="s1-next">Next: Hypothesis →</button></div>
+  </div>
+
+  <div class="form-step" id="step-2">
+    <div class="step-intro"><div class="si-icon">🔬</div><div class="si-text"><h4>A hypothesis is a falsifiable prediction — not a wish.</h4><p>It must be specific enough that real data could prove it wrong. Good hypotheses are directional, measurable, and grounded in a testable theory about customer behavior.</p></div></div>
+    <div class="hyp-bar"><span class="hyp-pill">If</span><span class="hyp-sep">[one specific change]</span><span class="hyp-pill">then</span><span class="hyp-sep">[a measurable outcome]</span><span class="hyp-pill">because</span><span class="hyp-sep">[the customer logic you believe]</span></div>
+    <div class="field-group"><label class="field-label">If… (The one action or change you're introducing)</label><p class="field-hint">The single thing you're deliberately changing. Be precise.</p><input type="text" id="s2-if" placeholder="e.g., we replace 'Buy Now' with 'Start Free Trial — No Credit Card Required' on our pricing page…"></div>
+    <div class="field-group"><label class="field-label">Then… (The specific, measurable outcome you predict)</label><p class="field-hint">Quantify wherever possible. "Increase by at least 10 percentage points within 3 weeks" is testable.</p><input type="text" id="s2-then" placeholder="e.g., our 7-day paid conversion rate will increase by at least 10 percentage points, from ~5% to ~15%…"></div>
+    <div class="field-group"><label class="field-label">Because… (The customer assumption or theory behind your prediction)</label><p class="field-hint">What do you believe is true about how customers think or behave? This is the assumption your experiment tests.</p><textarea id="s2-because" placeholder="e.g., customers who haven't experienced our product's value are risk-averse about paying upfront. Removing the payment barrier lets them reach an 'aha moment' before committing."></textarea></div>
+    <div class="null-box">
+      <h5>📌 Null vs. Alternative Hypothesis</h5>
+      <p class="nb-intro">The <strong>null hypothesis (H₀)</strong> states the change has no effect. The <strong>alternative hypothesis (H₁)</strong> is your prediction. Your experiment tries to collect enough evidence to reject H₀.</p>
+      <div class="null-row">
+        <div class="null-item"><label>Null Hypothesis (H₀) — "No effect"</label><textarea id="s2-null" placeholder="e.g., Offering a free trial does not significantly change the 7-day conversion rate."></textarea></div>
+        <div class="null-item"><label>Alternative Hypothesis (H₁) — "Meaningful effect"</label><textarea id="s2-alt" placeholder="e.g., Offering a free trial increases the 7-day conversion rate by at least 10 percentage points."></textarea></div>
+      </div>
+    </div>
+    <p class="v-msg" id="v2">⚠ Please complete all five hypothesis fields before continuing.</p>
+    <div class="btn-row"><button class="btn btn-secondary" id="s2-back">← Back</button><button class="btn btn-primary" id="s2-next">Next: Variables →</button></div>
+  </div>
+
+  <div class="form-step" id="step-3">
+    <div class="step-intro"><div class="si-icon">⚙️</div><div class="si-text"><h4>Variables are the architecture of your experiment.</h4><p>You can only change one thing at a time. Everything else that could affect your outcome must be held constant or controlled through randomization.</p></div></div>
+    <div class="vars-grid">
+      <div class="var-box"><span class="vb-label">🔵 Independent Variable</span><div class="vb-desc">The single thing you deliberately change. There must be exactly one.</div><textarea id="s3-ind" style="min-height:88px" placeholder="e.g., The pricing page CTA: 'Buy Now ($29/mo)' in Group A vs. 'Start Free Trial — No Credit Card Required' in Group B. Only this element changes."></textarea></div>
+      <div class="var-box"><span class="vb-label">🔴 Dependent Variable</span><div class="vb-desc">The metric you measure to detect the effect. Name exactly what you're measuring and how.</div><textarea id="s3-dep" style="min-height:88px" placeholder="e.g., 7-day paid conversion rate (%). Captured via Stripe webhook events tagged to each experimental group."></textarea></div>
+      <div class="var-box"><span class="vb-label">🟢 Control Variables</span><div class="vb-desc">Factors held constant across both groups. List at least 3–4 specific things.</div><textarea id="s3-ctrl" style="min-height:88px" placeholder="e.g., Identical page layout, pricing, ad targeting. No promotions during the test. Both groups run simultaneously."></textarea></div>
+    </div>
+    <div class="conf-box"><div class="conf-label">⚠️ Potential Confounding Variables</div><p class="field-hint" style="color:#7A5500">What external forces could still influence results despite your controls?</p><textarea id="s3-conf" placeholder="e.g., Seasonal purchasing behavior, device type differences, competitor pricing changes during the test."></textarea></div>
+    <p class="v-msg" id="v3">⚠ Please define all three variable types and at least one confounding variable.</p>
+    <div class="btn-row"><button class="btn btn-secondary" id="s3-back">← Back</button><button class="btn btn-primary" id="s3-next">Next: Experiment Type →</button></div>
+  </div>
+
+  <div class="form-step" id="step-4">
+    <div class="step-intro"><div class="si-icon">📐</div><div class="si-text"><h4>The right experiment type depends on your constraints.</h4><p>A/B tests give causal certainty but require scale. Before/after tests are simpler but susceptible to time confounders. Observation reveals what people actually do.</p></div></div>
+    <label class="field-label" style="display:block;margin-bottom:12px">Select the experiment type that fits your business goal. Click a card to see real business examples.</label>
+    <div class="type-grid">
+      <div class="type-card" data-type="A/B Test"><div class="tc-top"><div class="tc-icon">⚖️</div><div class="tc-name">A/B Test</div><div class="tc-desc">Randomly split your audience and simultaneously expose each group to a different version. Strongest causal evidence. Requires sufficient volume.</div></div><div class="tc-examples"><h5>📊 Real Business Examples</h5><div class="tc-ex"><div class="tc-ex-co">Duolingo — Push Notification Wording</div><div class="tc-ex-text">Tested "friendly reminder" vs. "You're losing your streak!" across randomly split user segments simultaneously. The urgency version increased daily lesson completion by over 14%.</div></div><div class="tc-ex"><div class="tc-ex-co">HubSpot — Landing Page Headline</div><div class="tc-ex-text">Split traffic between a feature-focused and outcome-focused headline. With tens of thousands of random visitors, they detected a 3% difference in form submissions with statistical confidence.</div></div><div class="tc-ex"><div class="tc-ex-co">Your ENT 250 Context</div><div class="tc-ex-text">Ideal if you have a website, app, or can distribute two versions of a survey, flyer, or offer. Works for email subject lines, pricing layouts, product descriptions. Need at least 50+ responses per group.</div></div></div></div>
+      <div class="type-card" data-type="Before/After"><div class="tc-top"><div class="tc-icon">📅</div><div class="tc-name">Before / After</div><div class="tc-desc">Measure a baseline, make one change, then measure again. Simpler than A/B — no audience split needed. Trade-off: can't fully rule out time-based confounders.</div></div><div class="tc-examples"><h5>📊 Real Business Examples</h5><div class="tc-ex"><div class="tc-ex-co">Sweetgreen — Digital Ordering Launch</div><div class="tc-ex-text">Tracked average transaction value for 4 weeks before adding digital ordering, then 4 weeks after. The 22% increase was compelling — but they flagged summer foot traffic increases as a potential confounder.</div></div><div class="tc-ex"><div class="tc-ex-co">Local Retail — Instagram Consistency Test</div><div class="tc-ex-text">A boutique tracked foot traffic posting sporadically, then switched to 5x/week with story polls. Traffic increased 21% — though the shift overlapped with the start of fall shopping season.</div></div><div class="tc-ex"><div class="tc-ex-co">Your ENT 250 Context</div><div class="tc-ex-text">Good when you can't split an audience — a single location, product, or channel. Run the "before" period 2–4 weeks to establish a stable baseline before making your change.</div></div></div></div>
+      <div class="type-card" data-type="Observation"><div class="tc-top"><div class="tc-icon">🔭</div><div class="tc-name">Observation</div><div class="tc-desc">Watch real customers in their natural environment without intervening. Generates hypotheses for future experiments — answers "what is happening?" before you design a test for "what should change?"</div></div><div class="tc-examples"><h5>📊 Real Business Examples</h5><div class="tc-ex"><div class="tc-ex-co">IDEO × Kaiser Permanente — Hospital Arrival</div><div class="tc-ex-text">Researchers followed patients through their entire arrival experience. They discovered the biggest anxiety source was disorientation — not wait time — leading to a redesigned signage system.</div></div><div class="tc-ex"><div class="tc-ex-co">Trader Joe's — Shopper Navigation</div><div class="tc-ex-text">By watching (not surveying) customers, they discovered people lingered in areas with unexpected product placements — leading to their engineered "discovery zone" approach.</div></div><div class="tc-ex"><div class="tc-ex-co">Your ENT 250 Context</div><div class="tc-ex-text">Ideal when you don't yet know what to test. Works for: watching customers use a product, mapping a customer journey, counting behaviors. Pair with brief follow-up interviews.</div></div></div></div>
+    </div>
+    <div class="field-group"><label class="field-label">Why is this method the right fit for your business question and constraints?</label><p class="field-hint">Reference your goal, audience size, resources, and timeline. Acknowledge both why this method is appropriate AND its specific limitations.</p><textarea id="s4-rat" placeholder="e.g., An A/B test is appropriate because our website receives ~800 unique visits per week — enough to detect a 10-point conversion difference within 3–4 weeks. Limitation: our email list is too small to test simultaneously."></textarea></div>
+    <p class="v-msg" id="v4">⚠ Please select an experiment type and explain your reasoning.</p>
+    <div class="btn-row"><button class="btn btn-secondary" id="s4-back">← Back</button><button class="btn btn-primary" id="s4-next">Next: Randomization →</button></div>
+  </div>
+
+  <div class="form-step" id="step-5">
+    <div class="step-intro"><div class="si-icon">🎲</div><div class="si-text"><h4>Randomization is what makes your results trustworthy.</h4><p>Without it, your groups may be systematically different before the experiment even starts. Recall the FreshBite scenario — putting loyal customers in one group and new subscribers in another isn't random, it's selection bias.</p></div></div>
+    <label class="field-label" style="display:block;margin-bottom:12px">Which randomization or sampling method will you use?</label>
+    <div class="rand-grid">
+      <div class="rand-card" data-rand="Simple Random Sampling"><div class="rc-name">Simple Random Sampling</div><div class="rc-desc">Every person has an equal, independent chance of being assigned to either group. True randomness — no patterns influence assignment.</div><div class="rc-eg">Best for: websites, apps, email lists — any large pool where platform-level random assignment is possible.</div></div>
+      <div class="rand-card" data-rand="Stratified Sampling"><div class="rc-name">Stratified Sampling</div><div class="rc-desc">Divide your population into subgroups (strata), then randomly sample from each proportionally. Guarantees subgroup balance.</div><div class="rc-eg">Best for: when key subgroups (e.g., first-time vs. returning customers) behave differently and you can't risk accidental imbalance.</div></div>
+      <div class="rand-card" data-rand="Convenience Sampling"><div class="rc-name">Convenience Sampling</div><div class="rc-desc">You recruit whoever is most accessible. Fastest and cheapest, but unlikely to represent your real target market.</div><div class="rc-eg">Best for: early-stage idea testing where directional signal matters more than statistical precision — as long as you explicitly acknowledge the limitations.</div></div>
+    </div>
+    <div class="field-group"><label class="field-label">Why is this method appropriate? What bias does it reduce — and what bias might remain?</label><p class="field-hint">If using convenience sampling, be honest about who is missing and how that affects generalizability.</p><textarea id="s5-rat" placeholder="e.g., Simple random sampling via Google Optimize assigns each new visitor to Group A or B with 50/50 probability. This eliminates selection bias because assignment happens before we know anything about the visitor."></textarea></div>
+    <p class="v-msg" id="v5">⚠ Please select a randomization method and explain your reasoning.</p>
+    <div class="btn-row"><button class="btn btn-secondary" id="s5-back">← Back</button><button class="btn btn-primary" id="s5-next">Next: Logistics →</button></div>
+  </div>
+
+  <div class="form-step" id="step-6">
+    <div class="step-intro"><div class="si-icon">📋</div><div class="si-text"><h4>Execution details determine whether your experiment runs cleanly.</h4><p>Logistics is where confounders sneak in — wrong recruitment introduces bias, wrong sample size produces uninterpretable data, loose administration lets groups bleed together.</p></div></div>
+    <div class="field-group"><label class="field-label">Target Audience — Who exactly are your participants, and why them?</label><p class="field-hint">Be specific about demographics, behavioral characteristics, and their current relationship with your product. Who would you exclude, and why?</p><textarea id="s6-aud" placeholder="e.g., Adults 25–44 who visited our /pricing page at least once in the past 30 days but haven't purchased. Warm, unconverted leads. Exclude existing customers."></textarea></div>
+    <div class="field-group"><label class="field-label">Sample Size — How many participants, and what makes that number sufficient?</label><p class="field-hint">Provide a number and a rationale. What's the minimum detectable difference you care about?</p><textarea id="s6-size" placeholder="e.g., ~350–400 per group (700–800 total) to detect a 10-point conversion rate difference with 80% statistical power. At 150 qualifying visitors/week, this requires ~5–6 weeks."></textarea></div>
+    <div class="field-group"><label class="field-label">Recruitment Method — How do participants end up in the experiment?</label><p class="field-hint">Name the exact mechanism. Make sure it doesn't itself introduce bias.</p><textarea id="s6-rec" placeholder="e.g., Automatic passive assignment via Google Optimize: assigns any new /pricing visitor to Group A or B at 50/50 on first load. No participant action required."></textarea></div>
+    <div class="field-group"><label class="field-label">Environment &amp; Administration — Where, when, and how does the experiment run?</label><p class="field-hint">Setting, duration, administration process, data capture, and what you'll do if something goes wrong mid-experiment.</p><textarea id="s6-env" placeholder="e.g., Fully digital, live production website. Duration: 6 weeks. Week 1: verify 50/50 assignment ratio. Weekly automated reports on conversion rate per group. Data via GA4 + Stripe webhooks."></textarea></div>
+    <p class="v-msg" id="v6">⚠ Please complete all four logistics fields.</p>
+    <div class="btn-row"><button class="btn btn-secondary" id="s6-back">← Back</button><button class="btn btn-primary" id="s6-next">Next: Ethics &amp; Risk →</button></div>
+  </div>
+
+  <div class="form-step" id="step-7">
+    <div class="step-intro"><div class="si-icon">⚖️</div><div class="si-text"><h4>Ethical experiments protect participants and produce data worth trusting.</h4><p>Even simple A/B tests raise questions about consent, data privacy, and inconclusive results. Acknowledging these issues separates rigorous research from sloppy guessing.</p></div></div>
+    <label class="field-label" style="display:block;margin-bottom:12px">Confirm the ethical principles your experiment addresses. Click each that applies.</label>
+    <div class="ethics-grid" id="ethics-grid">
+      <div class="eth-item" data-ei="0"><div class="eth-box">✓</div><div class="eth-text">No participant will experience physical or significant psychological harm from this experiment.</div></div>
+      <div class="eth-item" data-ei="1"><div class="eth-box">✓</div><div class="eth-text">Any deception is minimal — not knowing two versions exist is acceptable; deceiving participants about safety or rights is not.</div></div>
+      <div class="eth-item" data-ei="2"><div class="eth-box">✓</div><div class="eth-text">Personal data collected will be handled per applicable privacy regulations and not shared beyond the research team.</div></div>
+      <div class="eth-item" data-ei="3"><div class="eth-box">✓</div><div class="eth-text">Both groups receive a genuine, reasonable version of the offering — no group is subjected to a degraded or deceptive experience.</div></div>
+      <div class="eth-item" data-ei="4"><div class="eth-box">✓</div><div class="eth-text">If one group shows dramatically worse outcomes during the experiment, there is a plan to pause and assess before continuing.</div></div>
+      <div class="eth-item" data-ei="5"><div class="eth-box">✓</div><div class="eth-text">Any participant who directly asks about the experiment will receive an honest explanation of its general purpose.</div></div>
+    </div>
+    <div class="field-group"><label class="field-label">What are the specific ethical considerations in your experiment, and how are you addressing them?</label><p class="field-hint">Think about your audience, the nature of any deception, and the data you're collecting. "N/A" is not an acceptable answer.</p><textarea id="s7-eth" placeholder="e.g., The main consideration is participants don't know they're in an experiment. We consider this acceptable because both versions represent genuine product options and no harm can result from seeing one vs. the other."></textarea></div>
+    <div class="field-group"><label class="field-label">What is your specific plan if results are inconclusive or contradictory?</label><p class="field-hint">"Run it again" is not a plan. Identify specifically what you'd investigate or test next and why.</p><textarea id="s7-inc" placeholder="e.g., If the conversion rate difference after 6 weeks is less than 3 percentage points, we'll treat this as a null result and investigate what percentage of free trial users reach their first meaningful product action within 48 hours — targeting onboarding next."></textarea></div>
+    <p class="v-msg" id="v7">⚠ Please complete both ethics fields before continuing.</p>
+    <div class="btn-row"><button class="btn btn-secondary" id="s7-back">← Back</button><button class="btn btn-primary" id="s7-next">Continue to Reflection →</button></div>
+  </div>
+</div>
+
+<!-- ═══════ PHASE 3 ═══════ -->
+<div class="card" id="phase3-card" style="display:none">
+  <p class="card-phase">Phase 3 · Mindset Check</p>
+  <h2 class="card-title">The Power of Productive Failure</h2>
+  <div class="fail-banner"><div class="fb-icon">💡</div><div class="fb-text"><h3>What if your hypothesis is WRONG?</h3><p>In traditional education, a wrong answer is a failure. In business validation, a disproved hypothesis is some of the most valuable data you can generate. <strong>It is cheaper, faster, and far less painful to be wrong in a controlled experiment than to be wrong after you've built the product, hired the team, and launched.</strong> The companies that iterate fastest are not the ones who guess right more often — they are the ones who design experiments that tell them clearly when they're wrong, so they can change course before the cost becomes catastrophic.</p></div></div>
+  <p style="color:var(--muted);font-size:14.5px;margin-bottom:16px">Consider each angle before writing. Connect your reasoning directly to your actual experiment, hypothesis, and business context. Generic answers will not score well.</p>
+  <div class="refl-grid">
+    <div class="refl-card"><div class="rc-num">Angle 1 — The Assumption</div><p>"If my data shows no effect — what does that tell me about the core customer assumption in my 'because' statement? Which belief was wrong?"</p></div>
+    <div class="refl-card"><div class="rc-num">Angle 2 — The Pivot</div><p>"Is the problem with the specific feature I tested, the audience I tested it on, or the underlying problem I'm trying to solve?"</p></div>
+    <div class="refl-card"><div class="rc-num">Angle 3 — The Value of Early</div><p>"What would it have cost — in time, money, team energy — to discover this same thing after a full product build and launch?"</p></div>
+    <div class="refl-card"><div class="rc-num">Angle 4 — The Next Hypothesis</div><p>"What new, sharper hypothesis emerges from a negative result? What would you test next, and why is that a smarter experiment?"</p></div>
+  </div>
+  <div class="field-group"><label class="field-label">If your data proves your hypothesis WRONG — specifically, what does that mean for your business, and how is knowing that useful?</label><p class="field-hint">Write a substantive, specific reflection. Reference your actual hypothesis and business context. Minimum 100 characters.</p><textarea id="s8-fail" style="min-height:160px" placeholder="e.g., If the data shows that offering a free trial does NOT increase our 7-day conversion rate, this disproves our core assumption that payment hesitancy is the main barrier to conversion..."></textarea></div>
+  <p class="v-msg" id="v8">⚠ Please write a substantive reflection connected to your specific experiment (minimum 100 characters).</p>
+  <div class="btn-row"><button class="btn btn-secondary" id="btn-back-to-p2">← Back to Design</button><button class="btn btn-primary" id="btn-to-phase4">Generate My Final Report →</button></div>
+</div>
+
+<!-- ═══════ PHASE 4 ═══════ -->
+<div class="card" id="phase4-card" style="display:none">
+  <p class="card-phase">Phase 4 · Final Export</p>
+  <h2 class="card-title">Your Experiment Design Report</h2>
+  <p class="card-sub">Review your completed report, then save it as a PDF for assignment submission.</p>
+  <div class="report-tip"><div class="rt-icon">🖨️</div><p><strong>To Save as PDF:</strong> Click "Print / Save as PDF." In the dialog, change the <strong>Destination / Printer</strong> to <strong>"Save as PDF"</strong> and click Save. All formatting is preserved.</p></div>
+  <div class="btn-row" id="gen-btn-row"><button class="btn btn-gold" id="btn-gen-report">⬇ Generate &amp; Preview Report</button></div>
+  <div id="report-output">
+    <div class="rpt-header"><div><h1>Experiment Design Report</h1><p class="rpt-sub">ENT 250: Business and Idea Validation</p></div><div class="rpt-meta"><strong>Date:</strong> <span id="r-date"></span><br><strong>Course:</strong> ENT 250</div></div>
+    <div class="rpt-section"><div class="rpt-sec-title">01 · Business Goal</div><div class="rpt-field"><div class="rpt-field-label">Research Question</div><div class="rpt-field-value" id="r-q"></div></div><div class="rpt-field"><div class="rpt-field-label">Business Risk / Opportunity</div><div class="rpt-field-value" id="r-why"></div></div><div class="rpt-field"><div class="rpt-field-label">Target Customer</div><div class="rpt-field-value" id="r-cust"></div></div><div class="rpt-field"><div class="rpt-field-label">Primary Success Metric</div><div class="rpt-field-value" id="r-metric"></div></div></div>
+    <hr class="divider">
+    <div class="rpt-section"><div class="rpt-sec-title">02 · Hypothesis</div><div class="rpt-field"><div class="rpt-field-label">If / Then / Because</div><div class="rpt-hyp" id="r-hyp"></div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px"><div class="rpt-field"><div class="rpt-field-label">Null Hypothesis (H₀)</div><div class="rpt-field-value" id="r-null"></div></div><div class="rpt-field"><div class="rpt-field-label">Alternative Hypothesis (H₁)</div><div class="rpt-field-value" id="r-alt"></div></div></div></div>
+    <hr class="divider">
+    <div class="rpt-section"><div class="rpt-sec-title">03 · Variables</div><div class="rpt-vars"><div class="rpt-var"><div class="rpt-var-label">🔵 Independent Variable</div><div class="rpt-var-value" id="r-ind"></div></div><div class="rpt-var"><div class="rpt-var-label">🔴 Dependent Variable</div><div class="rpt-var-value" id="r-dep"></div></div><div class="rpt-var"><div class="rpt-var-label">🟢 Control Variables</div><div class="rpt-var-value" id="r-ctrl"></div></div></div><div class="rpt-field"><div class="rpt-field-label">⚠️ Potential Confounding Variables</div><div class="rpt-field-value" id="r-conf"></div></div></div>
+    <hr class="divider">
+    <div class="rpt-section"><div class="rpt-sec-title">04 · Experiment Design</div><div class="rpt-field"><div class="rpt-field-label">Method Selected</div><div class="rpt-field-value" id="r-type" style="font-weight:700"></div></div><div class="rpt-field"><div class="rpt-field-label">Method Rationale &amp; Trade-offs</div><div class="rpt-field-value" id="r-type-rat"></div></div></div>
+    <hr class="divider">
+    <div class="rpt-section"><div class="rpt-sec-title">05 · Randomization &amp; Sampling</div><div class="rpt-field"><div class="rpt-field-label">Method</div><div class="rpt-field-value" id="r-rand" style="font-weight:700"></div></div><div class="rpt-field"><div class="rpt-field-label">Rationale &amp; Residual Risks</div><div class="rpt-field-value" id="r-rand-rat"></div></div></div>
+    <hr class="divider">
+    <div class="rpt-section"><div class="rpt-sec-title">06 · Recruitment &amp; Administration</div><div class="rpt-field"><div class="rpt-field-label">Target Audience</div><div class="rpt-field-value" id="r-aud"></div></div><div class="rpt-field"><div class="rpt-field-label">Sample Size &amp; Justification</div><div class="rpt-field-value" id="r-size"></div></div><div class="rpt-field"><div class="rpt-field-label">Recruitment Method</div><div class="rpt-field-value" id="r-rec"></div></div><div class="rpt-field"><div class="rpt-field-label">Environment &amp; Administration</div><div class="rpt-field-value" id="r-env"></div></div></div>
+    <hr class="divider">
+    <div class="rpt-section"><div class="rpt-sec-title">07 · Ethical Considerations</div><div class="rpt-field"><div class="rpt-field-label">Ethical Principles Confirmed</div><div class="rpt-badges" id="r-eth-badges"></div></div><div class="rpt-field" style="margin-top:12px"><div class="rpt-field-label">Specific Considerations &amp; Mitigations</div><div class="rpt-field-value" id="r-eth"></div></div><div class="rpt-field"><div class="rpt-field-label">Plan if Results are Inconclusive</div><div class="rpt-field-value" id="r-inc"></div></div></div>
+    <hr class="divider">
+    <div class="rpt-section"><div class="rpt-sec-title">08 · Productive Failure Reflection</div><div class="rpt-field"><div class="rpt-field-label">If the hypothesis is disproved — how does that help the business?</div><div class="rpt-field-value" id="r-fail"></div></div></div>
+    <div class="rpt-footer">Generated by ENT 250 Experiment Design Simulator · Business and Idea Validation</div>
+    <div class="btn-row" style="margin-top:24px;justify-content:flex-end" id="print-btn-row"><button class="btn btn-gold" id="btn-print">🖨️ Print / Save as PDF</button></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════
+   PHASE 1 — SCENARIOS
+   Correct answer distribution: 3,0,1,2,3,0,1,2
+   Each position (0,1,2,3) appears exactly twice
+═══════════════════════════════════════ */
+var SCENARIOS = [
+  {
+    company:'SmartTech Solutions', concept:'Confounding Variable', emoji:'🔊',
+    title:'SmartTech: Voice Tone Customer Satisfaction Study',
+    context:'SmartTech is launching a voice-controlled smart speaker and wants to know whether a Human-Like Voice or a Robotic Voice produces higher customer satisfaction. A product manager sets up a two-week in-store trial:',
+    table:{
+      headers:['Group','Voice Type','Test Time','Location','Participant Pool'],
+      rows:[['Group A','Robotic Voice','8:00 AM – 12:00 PM','Store Floor','Morning shoppers'],['Group B','Human Voice','5:00 PM – 9:00 PM','Store Floor','Evening shoppers']]
+    },
+    followup:'After two weeks, Group B reports significantly higher satisfaction — 7.8/10 vs. 6.1/10. The product team concludes the Human Voice is superior and recommends it for launch.',
+    question:'This experiment is flawed. Something other than Voice Type is systematically different between the two groups. Click the confounding variable:',
+    options:['Voice Type (Human vs. Robotic)','Speaker Placement on the Store Floor','Customer Satisfaction Scale Used','Time of Day (Morning vs. Evening)'],
+    correct:3,
+    wrongHint:'Think about what else changes between the two groups besides the voice type. Is there another factor that could independently affect how satisfied a customer feels?',
+    concept2:'The Confounding Variable',
+    lesson:'Time of Day is a confounding variable — an uncontrolled factor that changes alongside your independent variable, making it impossible to isolate cause and effect. Morning shoppers are fundamentally different from evening shoppers: different energy levels, shopping intentions, and patience. If Group B scores higher, we cannot know whether it is the Human Voice — or simply that relaxed evening shoppers rate everything more generously.',
+    rule:'Design Rule: Only ONE thing should differ between groups. Test both voice types at randomized, mixed time slots so time of day is distributed equally across both groups.'
+  },
+  {
+    company:'BrewCo Coffee', concept:'Multiple Variables Changed', emoji:'☕',
+    title:'BrewCo Coffee: Loyalty App Overhaul',
+    context:'BrewCo Coffee wants to increase monthly repeat visits. Their marketing team has three ideas — a new points multiplier, a redesigned app UI, and daily push notification reminders. Excited, they roll everything out at once across two store clusters:',
+    table:{
+      headers:['Group','Points System','UI Design','Push Notifications'],
+      rows:[['Store Cluster A (Control)','1x points per $1','Original layout','None'],['Store Cluster B (Test)','3x points per $1','Fully redesigned','Daily reminders on']]
+    },
+    followup:'After 30 days, Cluster B shows 28% more weekly return visits. The CEO approves a full national rollout at $1.2M. The marketing team immediately disagrees about which feature drove the increase — and realizes they have no way to find out.',
+    question:'The experiment generated an impressive number but an uninterpretable one. What is the fundamental design flaw?',
+    options:['Multiple independent variables were changed simultaneously','The test only ran for 30 days','Store Cluster B is in a wealthier neighborhood','The 3x points multiplier is too generous to sustain'],
+    correct:0,
+    wrongHint:'The duration and store demographics are not the core problem. Count how many things are different between the Control and Test groups at the same time. Can BrewCo tell which one caused the 28% increase?',
+    concept2:'The One-Variable Rule',
+    lesson:'BrewCo changed three things simultaneously: the points multiplier, the UI redesign, and push notification frequency. The 28% increase could be caused by any one, a combination of two, or all three together. There is no statistical technique that can untangle three confounded variables from a single experiment. BrewCo consumed months of development time and produced data that cannot guide a single product decision.',
+    rule:'Design Rule: One independent variable per experiment. To test all three ideas, run three separate experiments — or a properly designed factorial experiment with enough sample size.'
+  },
+  {
+    company:'FreshBite Meal Kits', concept:'Selection Bias', emoji:'🥗',
+    title:'FreshBite: Chef Tutorial Video Feature',
+    context:'FreshBite wants to test whether adding Chef Tutorial videos to their app increases 90-day renewal rates. Their growth team forms the following two groups:',
+    table:{
+      headers:['Group','Feature','Who They Are','Tenure','Recruited How'],
+      rows:[['Control','No videos','Long-term loyal subscribers','12+ months active','Pulled from existing CRM'],['Test','Chef Tutorial videos','Brand-new first-month subscribers','Week 1–4','Via Instagram ads']]
+    },
+    followup:'After 90 days, the Test Group (new subscribers + videos) renews at 64%, compared to 61% for the Control Group (long-term subscribers, no videos). FreshBite greenlights a $200,000 content budget. Three months later, renewal rates across the full subscriber base are unchanged.',
+    question:'Why did a 64% vs. 61% result fail to replicate at scale? What was wrong with how the groups were formed?',
+    options:['The test ran for too long (90 days is excessive)','Selection Bias — the two groups were fundamentally different types of customers before the experiment started','Instagram ads attract low-quality subscribers','The 3-percentage-point difference is too small to be meaningful'],
+    correct:1,
+    wrongHint:'The timeline and margin are not the issue. Look at who is in each group. Are these two equivalent groups of similar customers? What are their renewal patterns likely to be based on who they are, before any intervention?',
+    concept2:'Selection Bias — Unequal Groups',
+    lesson:'The two groups were not comparable before the experiment started. Long-term subscribers (12+ months) have repeatedly demonstrated loyalty — they were always more likely to renew. New subscribers (week 1–4) are at the highest-risk stage of the customer journey. Comparing their renewal rates is like comparing marathon veterans to first-time runners. The Test Group\'s higher renewal rate may entirely reflect who they were, not what the videos did.',
+    rule:'Design Rule: Groups must be statistically equivalent before the experiment begins. Use random assignment from the same population pool so the only systematic difference between groups is the variable you\'re testing.'
+  },
+  {
+    company:'UrbanThreads Retail', concept:'No Control Group', emoji:'👗',
+    title:'UrbanThreads: The Center-Table Display',
+    context:'UrbanThreads moves their bestselling denim line from a back-wall shelf to a prominent center-of-store table display and tracks weekly sales:',
+    table:{
+      headers:['Period','Denim Revenue / Week','Display Location','Conditions'],
+      rows:[['Weeks 1–2 (Before)','$3,200 avg','Back wall — standard shelving','Regular traffic, no promotions'],['Weeks 3–4 (After)','$3,780 avg','Center table — featured placement','Same pricing, no promotions']]
+    },
+    followup:'An 18% revenue increase. The store manager credits the display and approves a $12,000 store renovation to relocate six other product categories. Three months later, denim sales have returned to near-original levels — and the renovation has not paid off.',
+    question:'Before spending $12,000 generalizing from this result, there is a fundamental problem with the evidence. What is missing?',
+    options:['The 18% increase is too small to be economically meaningful','They should have run the test for more than two weeks','There is no control group — no way to know whether sales would have risen anyway without the display change','The experiment should have used a different product than denim'],
+    correct:2,
+    wrongHint:'The magnitude of the effect and the duration are not the core issue. What information is entirely absent from this picture? How does UrbanThreads know the display caused the increase?',
+    concept2:'The Missing Control Group — No Counterfactual',
+    lesson:'Without a control group, UrbanThreads has no counterfactual — no way to answer "what would sales have looked like if we had not moved the display?" What if denim sales rose industry-wide that month due to a fashion trend? What if their neighborhood had an event that drove unusual foot traffic? A parallel control — a second comparable location where nothing changed — would have allowed them to subtract background trends from the observed effect.',
+    rule:'Design Rule: Every experiment needs a control condition — something that stays constant while your independent variable changes. Without a baseline comparison, you cannot attribute any observed change to your intervention.'
+  },
+  {
+    company:'PulseFit App', concept:'Biased Sample', emoji:'💪',
+    title:'PulseFit: The Social Leaderboard Feature',
+    context:'PulseFit is a fitness app targeting casual users who struggle to build a consistent exercise habit. The product team designs a Social Leaderboard feature and recruits beta testers from these communities:',
+    table:{
+      headers:['Recruitment Channel','Community Type','Participants','Avg. Workouts / Week'],
+      rows:[['Reddit r/Fitness','Elite fitness discussion forum','120 users','6.8 / week'],['CrossFit Community Boards','Competitive gym members','95 users','7.2 / week'],['Instagram #GymLife','High-engagement fitness followers','85 users','5.9 / week']]
+    },
+    followup:'After 30 days, 78% of beta testers remain active. The team fast-tracks the leaderboard to all 500,000 users. Retention across the full user base improves by only 1.4% — barely detectable. The feature is quietly deprioritized six months later.',
+    question:'Why did a 78% beta retention rate translate to almost no improvement at scale? What was fundamentally wrong with the experiment?',
+    options:['30 days was not a long enough test period','The leaderboard feature design itself was flawed and demotivating','They measured the wrong metric — they should have tracked weekly active users','The sample was biased — beta testers did not represent PulseFit\'s actual target market'],
+    correct:3,
+    wrongHint:'The duration and metric are not the issue. Think about who PulseFit\'s actual customers are — and who they recruited to beta test. Are these the same people? Would these beta testers react to a leaderboard the same way the average PulseFit user would?',
+    concept2:'Sample Bias and the External Validity Problem',
+    lesson:'PulseFit\'s beta testers were elite fitness enthusiasts working out nearly every day. These people love competition and tracking — a leaderboard is exactly what motivates them. But PulseFit\'s actual target market is casual users who work out once or twice a week and struggle to stay consistent. For that audience, a leaderboard dominated by ultra-committed athletes may actually be demotivating. The beta test result was accurate for the sample — but that sample shared almost nothing with the real user base. A finding is only as generalizable as the sample it came from.',
+    rule:'Design Rule: Your sample must mirror the population you are actually trying to serve. Before recruiting, ask: "Will these participants respond to my intervention the same way my real customers will?" If not, your results will not transfer.'
+  },
+  {
+    company:'NourishCo Supplements', concept:'Survivorship Bias', emoji:'🏆',
+    title:'NourishCo: The Customer Satisfaction Survey',
+    context:'NourishCo sells a 90-day weight management supplement program for $149. They survey customers to build a case study for their new ad campaign. Here is how they structured outreach:',
+    table:{
+      headers:['Outreach Method','Who Was Contacted','Response Rate','Avg. Satisfaction'],
+      rows:[['Email to Day 90 completers','Subscribers who reached the Day 90 milestone','61%','8.7 / 10'],['Email to Day 1–30 cancellers','Subscribers who churned in the first month','Not sent — excluded','—'],['Email to Day 30–60 inactives','Subscribers who stopped engaging mid-program','Not sent — excluded','—']]
+    },
+    followup:'NourishCo publishes: "87% of our customers rate NourishCo 8/10 or higher." They invest $80,000 in a paid ad campaign. Return purchase rates and new customer conversion remain flat. A competitor\'s independent review site shows a 2.8/5 average from a broader pool of buyers.',
+    question:'NourishCo\'s 8.7/10 satisfaction score is technically accurate — but deeply misleading. What is the fundamental problem with how they gathered it?',
+    options:['They only surveyed customers who completed the program, ignoring everyone who quit early','Their email open rate was too low to draw conclusions','The 90-day program is too long — they should have surveyed at Day 30','They should have used a 5-point scale instead of a 10-point scale'],
+    correct:0,
+    wrongHint:'The open rate and scale format are not the core issue. Look at which customers they chose to contact — and which ones they explicitly left out. Who is missing from their data? What might those people have said?',
+    concept2:'Survivorship Bias — Only Hearing from the Winners',
+    lesson:'NourishCo surveyed only the customers who completed all 90 days — the most motivated, most satisfied segment of their customer base by definition. People who quit in Week 1 because the product did not work were never asked. People who churned mid-program and felt they wasted money were silently excluded. The 8.7/10 score describes only the survivors of a program that may have a very high dropout rate. Survivorship bias occurs whenever the people who did not make it are systematically excluded from data collection.',
+    rule:'Design Rule: Always ask "Who is missing from my data?" The customers who churned, quit, or never responded may have the most important information of all. Measure the full population — not just the ones who stuck around.'
+  },
+  {
+    company:'Tempo Project Management', concept:'Stopping Too Early', emoji:'⏱',
+    title:'Tempo: The Dashboard Redesign A/B Test',
+    context:'Tempo is a B2B SaaS company. Their UX team redesigns the main dashboard and launches an A/B test to measure whether the new version (B) increases project setup completions within 48 hours of sign-up. They check results daily:',
+    table:{
+      headers:['Day','Version A Setup Rate','Version B Setup Rate','Difference','Action Taken'],
+      rows:[['Day 1','14%','22%','+8 pts','Looks promising'],['Day 2','16%','24%','+8 pts','Trending up'],['Day 3','18%','29%','+11 pts','Rolled out Version B to 100% of users'],['Day 14 (later check)','22%','21%','-1 pt','Difference has vanished']]
+    },
+    followup:'The team shipped Version B on Day 3, announcing a "data-driven win" in Slack. Two weeks later, a routine analytics review shows no meaningful difference between versions. The rollout cannot easily be reversed.',
+    question:'Version B looked like a clear winner on Day 3. Why was the team wrong to stop the experiment and roll out so quickly?',
+    options:['Version B\'s design was actually inferior and confused users','They stopped too early — early data fluctuates randomly and does not yet reflect a true effect','They used the wrong metric — setup rate is not meaningful for project management','They should have surveyed users about which dashboard they preferred instead'],
+    correct:1,
+    wrongHint:'The metric and the design are not the issue. Look at what happened between Day 3 and Day 14. The difference disappeared. What does that tell you about the Day 3 data? What was the team trusting too much?',
+    concept2:'Stopping Too Early — The Peeking Problem',
+    lesson:'In any experiment, early data fluctuates dramatically due to random chance — small samples amplify noise. On Day 3, Tempo had only a few dozen users per group. A single day of unusually high signups can produce a double-digit difference that has nothing to do with the design. The act of checking results frequently and stopping when you see something you like is called peeking — and it systematically produces false positives. Statistical significance is only meaningful when calculated at the end of a pre-determined sample size.',
+    rule:'Design Rule: Decide your stopping criteria — sample size AND duration — before the experiment begins, and commit to them. Do not check results mid-experiment and call a winner. Peeking inflates the probability of a false positive by as much as 3–5x.'
+  },
+  {
+    company:'GreenLeaf Organic Market', concept:'Social Desirability Bias', emoji:'🌿',
+    title:'GreenLeaf: The Sustainable Packaging Survey',
+    context:'GreenLeaf is deciding whether to switch all packaging to a 100% compostable alternative that costs 34% more per unit. Before committing, they survey shoppers to gauge willingness to pay. Here is exactly how they administered it:',
+    table:{
+      headers:['Survey Element','What They Did'],
+      rows:[['Introduction','GreenLeaf is committed to protecting the planet. We\'re exploring eco-friendly packaging and would love your input.'],['Survey Question','Would you be willing to pay a small premium for fully compostable, planet-friendly packaging?'],['Format','Face-to-face with a GreenLeaf employee holding a clipboard, in-store'],['Result','91% of respondents said Yes']]
+    },
+    followup:'Based on 91%, GreenLeaf signs a two-year compostable packaging contract. When the 12% price increase rolls out, customer complaints spike. Sales of the most-affected products drop 18% over the following quarter.',
+    question:'Ninety-one percent of shoppers said yes — but their actual behavior was the opposite. What made this survey data unreliable?',
+    options:['The survey should have been longer with more questions','The price increase was too large — 12% is beyond what any customer would accept','Participants were socially pressured to give the right answer — the setup made disagreement feel embarrassing','GreenLeaf should have used an online survey instead of paper'],
+    correct:2,
+    wrongHint:'The length and delivery format are not the core problem. Read the introduction script again. Given where participants were, who was asking, and how the question was framed — would most people feel comfortable saying no? What does that pressure do to the data?',
+    concept2:'Social Desirability Bias — People Say What Sounds Good',
+    lesson:'The survey was designed — unintentionally — to produce a socially desirable answer. The introduction framed sustainability as a moral value. The question used loaded language. The setting was face-to-face with a GreenLeaf employee in a GreenLeaf store. Saying "No, I will not pay more" would feel like admitting you do not care about the environment — in public, to a brand representative. So 91% said yes. But when real money was involved and there was no social pressure, many of those same customers chose not to pay.',
+    rule:'Design Rule: When studying behavior with a socially "right" answer, never rely on self-reported intentions. Run a behavioral experiment instead — a real willingness-to-pay test, a blind product choice, or a purchase pilot — where actual behavior is your data.'
+  }
+];
+
+/* ═══════════════════════════════════════
+   PHASE 1.5 — GUIDED ANALYSIS
+   MomentBox: personalized email experiment
+   Correct answer distribution: 0,3,2,1,3
+═══════════════════════════════════════ */
+var P15 = [
+  {
+    sectionNum:1, sectionTitle:'Section 1 of 5: Business Goal',
+    buildBrief: function(body) {
+      var meta = mk('div','brief-meta');
+      [['Company','MomentBox — monthly photo print subscription, $29/month'],['Subscriber Base','14,000 active subscribers'],['Current 30-day Renewal Rate','68%'],['Investment at Stake','$18,000 in email personalization infrastructure']].forEach(function(pair){
+        var item = mk('div','bm-item');
+        var lbl = mk('div','bm-label'); lbl.textContent=pair[0]; item.appendChild(lbl);
+        var val = mk('div','bm-value'); val.textContent=pair[1]; item.appendChild(val);
+        meta.appendChild(item);
+      });
+      body.appendChild(meta);
+      [['Research Question','Does showing subscribers a personalized preview of their upcoming prints — sent 5 days before their renewal date — increase the 30-day renewal rate compared to our current generic "Your MomentBox ships soon!" reminder email?'],
+       ['Business Risk','If the personalized email shows no measurable impact on renewals, the $18,000 infrastructure investment is wasted. This experiment determines whether to proceed with full rollout or redirect that budget elsewhere.'],
+       ['Target Participants','Active subscribers in months 2–12 of their subscription. Month 1 excluded (too new; renewal behavior not yet established). Month 12+ excluded (habitual renewers unlikely to be swayed by any email variation).'],
+       ['Primary Success Metric','30-day renewal rate (%) — the percentage of subscribers in each group who remain active 30 days after receiving their email. Tracked via Stripe subscription status webhooks.']
+      ].forEach(function(pair){
+        var f = mk('div','brief-field');
+        var fl = mk('div','brief-field-label'); fl.textContent=pair[0]; f.appendChild(fl);
+        var fv = mk('div','brief-field-value'); fv.textContent=pair[1]; f.appendChild(fv);
+        body.appendChild(f);
+      });
+    },
+    qLabel:'Analysis Checkpoint 1 of 5',
+    question:'MomentBox chose 30-day renewal rate as their primary metric rather than email open rate or click-through rate. Which statement best explains why this is the stronger choice for this specific experiment?',
+    options:[
+      '30-day renewal rate directly measures the business outcome — revenue retention — that the email is meant to influence. Open rate and CTR are intermediate steps that do not guarantee any business impact.',
+      'Open rate is increasingly unreliable due to email client tracking limitations, making renewal rate the only technically valid option available to MomentBox.',
+      'Click-through rate would actually be a better primary metric — it specifically measures whether subscribers engaged with the personalized preview images, which is the feature being tested.',
+      'MomentBox should track customer lifetime value instead, since that captures the full long-term revenue impact of retention decisions better than a 30-day window.'
+    ],
+    correct:0,
+    wrongHint:'Think about what MomentBox actually cares about as a business: whether subscribers keep paying. Which metric directly measures that — and which ones only measure whether something happened along the way that might or might not lead to renewal?',
+    lesson:'The right primary metric is directly tied to the business outcome you care about — not to a proxy or intermediate step. MomentBox cares about whether subscribers keep paying. Open rate tells you someone opened an email but not that they renewed. CTR tells you someone clicked but not that they stayed. Only the 30-day renewal rate directly answers the business question this experiment is designed to test. Proxy metrics are tempting because they move faster and produce larger numbers — but they can mislead. A personalized email can generate lots of clicks from subscribers who still cancel the next week.'
+  },
+  {
+    sectionNum:2, sectionTitle:'Section 2 of 5: Hypothesis',
+    buildBrief: function(body) {
+      [['If...','We replace the current generic renewal reminder email ("Your MomentBox ships soon! Here\'s what\'s on its way...") with a personalized preview email that shows 3 sample prints being created from each subscriber\'s own uploaded photos, sent exactly 5 days before each subscriber\'s renewal date...'],
+       ['Then...','The 30-day renewal rate will increase by at least 6 percentage points — from our current 68% baseline to at least 74% — within an 8-week enrollment window...'],
+       ['Because...','Subscribers who see a concrete, personalized preview of the physical output they\'re paying for are more likely to perceive ongoing subscription value immediately before their renewal decision. The preview makes the product tangible and relevant at the highest-stakes moment in the subscription lifecycle.']
+      ].forEach(function(pair){
+        var f = mk('div','brief-field');
+        var fl = mk('div','brief-field-label'); fl.textContent=pair[0]; f.appendChild(fl);
+        var fv = mk('div','brief-field-value'); fv.textContent=pair[1]; f.appendChild(fv);
+        body.appendChild(f);
+      });
+      var nr = mk('div','null-row'); nr.style.marginTop='14px';
+      [['Null Hypothesis (H₀)','Sending a personalized preview email does not significantly change the 30-day renewal rate compared to the generic reminder. Any observed difference is due to random variation.'],
+       ['Alternative Hypothesis (H₁)','Sending a personalized preview email increases the 30-day renewal rate by at least 6 percentage points compared to the generic reminder.']
+      ].forEach(function(pair){
+        var ni = mk('div','null-item');
+        var lbl = mk('label'); lbl.textContent=pair[0]; ni.appendChild(lbl);
+        var fv = mk('div','brief-field-value'); fv.textContent=pair[1]; fv.style.fontSize='13px'; ni.appendChild(fv);
+        nr.appendChild(ni);
+      });
+      body.appendChild(nr);
+      var note = mk('div','brief-note');
+      var strong = mk('strong'); strong.textContent='Note: '; note.appendChild(strong);
+      note.appendChild(document.createTextNode('MomentBox\'s personalized email also has a custom subject line: "Your prints are being made — see a sneak peek 📸" vs. the control email\'s subject line: "Your MomentBox ships soon! 📦"'));
+      body.appendChild(note);
+    },
+    qLabel:'Analysis Checkpoint 2 of 5',
+    question:'MomentBox\'s personalized email has a different subject line than the control email. Four team members each describe what they think this means for the hypothesis. Which analysis is correct?',
+    options:[
+      'The subject line difference does not affect the hypothesis at all — the independent variable is the email body content, and subject lines are just delivery mechanics.',
+      'It strengthens the hypothesis — having both a better subject line AND better content creates a more powerful treatment that is more likely to show a real effect.',
+      'It means MomentBox should test the subject line separately in a future experiment, but for this experiment it is acceptable to change both at once since they are part of the same "email experience."',
+      'It introduces a second independent variable. If renewal rates differ between groups, MomentBox cannot determine whether the content, the subject line, or the combination caused the effect — violating the One-Variable Rule from Phase 1.'
+    ],
+    correct:3,
+    wrongHint:'Remember the BrewCo scenario from Phase 1. What was wrong with changing the points multiplier, UI, and push notifications all at once? Apply the same principle here: how many things are actually changing between Group A and Group B?',
+    lesson:'The One-Variable Rule is violated here: two things changed simultaneously — the email body content (generic vs. personalized) AND the subject line. A stronger design would test the same subject line in both groups, changing only the email body. Or test subject lines separately. When multiple things change between groups, a statistically significant result becomes uninterpretable — you have evidence that something worked, but no idea what. This is one of the most common mistakes in real-world email experimentation.'
+  },
+  {
+    sectionNum:3, sectionTitle:'Section 3 of 5: Variables & Sampling',
+    buildBrief: function(body) {
+      var wrap = mk('div','brief-table-wrap');
+      var tbl = mk('table','brief-table');
+      var thead = mk('thead'); var hrow = mk('tr');
+      ['Variable Type','Description'].forEach(function(h){var th=mk('th');th.textContent=h;hrow.appendChild(th);}); thead.appendChild(hrow); tbl.appendChild(thead);
+      var tbody = mk('tbody');
+      [
+        {type:'IV',label:'🔵 Independent Variable',cls:'bt-ind',text:'Email type: generic renewal reminder (Group A) vs. personalized print preview email (Group B). Only email content changes — all other subscriber touchpoints remain identical.'},
+        {type:'DV',label:'🔴 Dependent Variable',cls:'bt-dep',text:'30-day renewal rate (%) — the percentage of subscribers in each group who remain active subscribers 30 days after receiving their email. Tracked via Stripe subscription status API.'},
+        {type:'CTRL',label:'🟢 Control Variables',cls:'bt-ctrl',text:'Email send timing (both groups receive email exactly 5 days before their individual renewal date), subscription pricing ($29/month, no discounts), account age (months 2–12 only), email platform and send infrastructure, MomentBox marketing activity.'},
+        {type:'CONF',label:'⚠ Potential Confounders',cls:'bt-conf',text:'Seasonality (people may be more or less likely to cancel subscriptions during holidays), major economic news events, MomentBox social media activity or press coverage during the test period.'}
+      ].forEach(function(row){
+        var tr = mk('tr'); var td1=mk('td'); td1.style.width='30%'; var badge=mk('span','bt-type-label '+row.cls); badge.textContent=row.label; td1.appendChild(badge); tr.appendChild(td1);
+        var td2=mk('td'); td2.textContent=row.text; tr.appendChild(td2);
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody); wrap.appendChild(tbl); body.appendChild(wrap);
+      var sf = mk('div','brief-field'); sf.style.marginTop='14px';
+      var sfl = mk('div','brief-field-label'); sfl.textContent='Sampling Plan'; sf.appendChild(sfl);
+      var sfv = mk('div','brief-field-value'); sfv.textContent='Simple random assignment — their email platform automatically assigns each eligible subscriber to Group A or Group B when they enter the "months 2–12" window, with 50/50 probability. Target: 600 subscribers per group (1,200 total).'; sf.appendChild(sfv);
+      body.appendChild(sf);
+      var sug = mk('div','suggestion-box');
+      var sugl = mk('div','suggestion-label'); sugl.textContent='Team Debate — Proposed Alternative Sampling Approach'; sug.appendChild(sugl);
+      var sugp = mk('p'); sugp.textContent='The head of growth suggests: "Instead of random assignment, let\'s put subscribers who uploaded more than 50 photos last month into Group B, since they\'ll get the most visually compelling preview. We\'ll make the treatment look its best and be more likely to see a positive effect."'; sug.appendChild(sugp);
+      body.appendChild(sug);
+    },
+    qLabel:'Analysis Checkpoint 3 of 5',
+    question:'The head of growth suggests assigning all subscribers who uploaded 50+ photos last month into Group B (personalized email). The rest would be randomly assigned to Group A. What problem does this create?',
+    options:[
+      'Subscribers who upload many photos tend to have slower internet connections due to large file transfers, so they may be less likely to open or fully load preview emails.',
+      'High-volume photo uploaders are a small minority — putting all of them in Group B would make Group B much smaller than Group A, reducing statistical power.',
+      'Subscribers who upload 50+ photos per month are already more engaged with the service. Assigning all high-engagement subscribers to Group B creates selection bias: if Group B renews more, it may be because they were already more committed customers — not because of the personalized email.',
+      'The suggestion is actually reasonable — testing the personalized email on subscribers who will get the most compelling preview ensures the treatment is shown in its best light, improving the experiment\'s validity.'
+    ],
+    correct:2,
+    wrongHint:'Think about what "uploaded 50+ photos last month" tells you about a subscriber before the experiment even starts. Would those subscribers have a different renewal rate baseline than subscribers who upload fewer photos — even if they never received any email at all?',
+    lesson:'The growth head\'s suggestion is well-intentioned but creates selection bias. Subscribers who actively upload lots of photos are already demonstrating engagement — investing time and energy in the service — which makes them more likely to renew regardless of what email they receive. Assigning all high-engagement subscribers to Group B guarantees that Group B starts with a higher baseline renewal probability before the experiment begins. Random assignment protects against this: if group membership is random, both groups will have similar engagement distributions by chance, and any observed difference in renewal rates can be attributed to the email treatment.'
+  },
+  {
+    sectionNum:4, sectionTitle:'Section 4 of 5: Running the Experiment',
+    buildBrief: function(body) {
+      [['Enrollment Window','8 weeks — 600 subscribers per group should accumulate in approximately 6 weeks at current growth rate, with a 2-week buffer.'],
+       ['Observation Window','30 days after each subscriber receives their email before their renewal date is measured.'],
+       ['Mid-point Check','Week 4: verify 50/50 assignment ratio is intact and check for any technical errors in email delivery or tracking.'],
+       ['Stopping Criteria','Pre-specified: the enrollment window closes at 8 weeks regardless of interim results. Analysis begins after the full 30-day observation window closes for all enrolled subscribers.']
+      ].forEach(function(pair){
+        var f = mk('div','brief-field');
+        var fl = mk('div','brief-field-label'); fl.textContent=pair[0]; f.appendChild(fl);
+        var fv = mk('div','brief-field-value'); fv.textContent=pair[1]; f.appendChild(fv);
+        body.appendChild(f);
+      });
+      var snap = mk('div','snapshot-box');
+      var sh5 = mk('h5'); sh5.textContent='Week 3 Interim Data Snapshot (before enrollment closes)'; snap.appendChild(sh5);
+      [['Group A (Generic Email)','68.5% renewal rate',''],['Group B (Personalized Preview)','73.2% renewal rate',''],['Difference','4.7 percentage points','+4.7 pts vs. pre-specified threshold of 6.0']].forEach(function(row){
+        var sr = mk('div','snapshot-row');
+        var sg = mk('div','snapshot-group'); sg.textContent=row[0]; sr.appendChild(sg);
+        var sv = mk('div','snapshot-rate'); sv.textContent=row[1]; sr.appendChild(sv);
+        if(row[2]){var sd=mk('div','snapshot-diff');sd.textContent=row[2];sr.appendChild(sd);}
+        snap.appendChild(sr);
+      });
+      body.appendChild(snap);
+      var sug = mk('div','suggestion-box');
+      var sugl = mk('div','suggestion-label'); sugl.textContent='Team Debate — Week 3'; sug.appendChild(sugl);
+      var sugp = mk('p'); sugp.textContent='Product Manager: "We\'re almost at our 6-point threshold! Group B is clearly trending up. Let\'s keep running until we cross it — we\'re so close." Data Analyst: "We pre-committed to an 8-week enrollment window. We need to honor that commitment and analyze at the pre-specified end point."'; sug.appendChild(sugp);
+      body.appendChild(sug);
+    },
+    qLabel:'Analysis Checkpoint 4 of 5',
+    question:'After 3 weeks, Group B shows 73.2% renewal vs. Group A\'s 68.5% — a 4.7-point difference, just short of the pre-specified 6-point threshold. The Product Manager says: "We\'re close! Let\'s keep running until we cross the threshold." What is the risk of this approach?',
+    options:[
+      'Extending the experiment means more subscribers experience the control email, which raises ethical concerns about withholding the potentially better treatment for longer.',
+      'Extending after peeking at results and finding them "almost significant" is moving the goalposts — it was not pre-specified, so it inflates the chance of finding a significant result purely by chance. If the true effect is smaller than 6 points, running longer will sometimes produce a 6-point difference by random fluctuation. This was exactly the Tempo dashboard error from Phase 1.',
+      'The 6-point threshold was too ambitious — MomentBox should simply lower their threshold to 4 points and call Group B the winner based on current data.',
+      'Three weeks is already statistically sufficient for an email renewal experiment — extending the study adds no new meaningful information.'
+    ],
+    correct:1,
+    wrongHint:'Think back to the Tempo dashboard scenario from Phase 1. What happened when they peeked at their data after Day 3 and declared a winner? What is the key principle about pre-specifying when you stop — and what happens when you extend the experiment based on what you see mid-way through?',
+    lesson:'Extending an experiment because it has not yet reached your desired threshold — after you have already seen interim results — is a well-documented statistical error called data peeking or optional stopping. When you keep running an experiment until you cross a threshold, you dramatically inflate the probability of a false positive. The ethical and statistically sound approach: pre-specify your enrollment window and honor it, even if the result is "almost significant." Then either accept the null result or design a new, properly-powered follow-up experiment. This is exactly why the data analyst in the scenario is correct — and the product manager, despite good intentions, is wrong.'
+  },
+  {
+    sectionNum:5, sectionTitle:'Section 5 of 5: Ethics & Risk Planning',
+    buildBrief: function(body) {
+      [['Participant Disclosure','Subscribers are not informed they are in an experiment — standard practice for email A/B testing at this scale. Both email versions represent genuine product communications MomentBox would send regardless of this experiment.'],
+       ['Data Use','No subscriber personal data beyond what is already in their account is accessed for the experiment. All analysis uses aggregate behavioral data only.'],
+       ['Transparency Protocol','Any subscriber who directly contacts support asking about their email will receive an honest explanation of the experiment\'s general purpose.'],
+       ['Inconclusive Results Plan','If the 30-day renewal rate difference is less than 2 percentage points after the full enrollment and observation window closes, the result will be treated as inconclusive and a follow-up experiment will be designed testing a different intervention — specifically, an in-app notification rather than an email.']
+      ].forEach(function(pair){
+        var f = mk('div','brief-field');
+        var fl = mk('div','brief-field-label'); fl.textContent=pair[0]; f.appendChild(fl);
+        var fv = mk('div','brief-field-value'); fv.textContent=pair[1]; f.appendChild(fv);
+        body.appendChild(f);
+      });
+      var sug = mk('div','suggestion-box');
+      var sugl = mk('div','suggestion-label'); sugl.textContent='Execution Issue Discovered During the Experiment'; sug.appendChild(sugl);
+      var sugp = mk('p'); sugp.textContent='MomentBox\'s customer support team is aware the experiment is running. During the 8-week window, some support agents — trying to be helpful — proactively tell callers: "You should be getting a special email about your upcoming prints!" This happens to some subscribers in both Group A and Group B, including subscribers in Group A who are only scheduled to receive the generic reminder email.'; sug.appendChild(sugp);
+      body.appendChild(sug);
+    },
+    qLabel:'Analysis Checkpoint 5 of 5',
+    question:'During the experiment, some support agents mention "you should be getting a special email about your upcoming prints!" to subscribers in Group A — who are only scheduled to receive the generic reminder. What problem does this create?',
+    options:[
+      'This is a minor issue — support contacts represent a small fraction of subscribers and will not materially affect aggregate renewal rates across 1,200 participants.',
+      'Support agents should not have visibility into ongoing experiments at all. This is a company process and communication failure, not a research design problem.',
+      'This actually helps the experiment by giving Group A subscribers accurate expectations about their upcoming box, reducing subscriber confusion as a potential confounding variable.',
+      'When support agents mention a "special email" to Group A subscribers who will only receive the generic reminder, they introduce an additional uncontrolled communication variable into the control group. If those subscribers renew at a higher rate partly because of the support mention, Group A\'s renewal rate is artificially inflated — making the personalized email appear less effective than it actually is, potentially causing MomentBox to incorrectly conclude the experiment was inconclusive.'
+    ],
+    correct:3,
+    wrongHint:'Think about what information is being given to Group A subscribers during those support calls — information that was not part of the experiment design. Does that change their experience in a way the experiment was not designed to test? What happens to the control group\'s "clean" baseline when they receive this extra attention?',
+    lesson:'This is an example of control group contamination — when members of the control group receive an unplanned intervention that partially mimics or counteracts the treatment. When a Group A subscriber hears "you are getting a special email about your prints," their anticipation and attention increase — even though they will only receive the generic email. This uncontrolled touchpoint may independently improve their renewal rate. The fix: before running the experiment, brief the support team that they should not proactively mention anything about upcoming emails to subscribers. If a subscriber directly asks, support can answer honestly — but proactive mentions must stop. This is a logistics and communication gap that should be identified in the experiment planning phase.'
+  }
+];
+
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+var currentScenario = 0;
+var scenariosDone = [];
+var p15Current = 0;
+var p15Done = [];
+var selectedType = '';
+var selectedRand = '';
+var checkedEthics = [];
+var ethicsLabels = ['No Participant Harm','Minimal Deception','Data Privacy Upheld','Genuine Offering for All','Early-Stop Plan','Transparency Commitment'];
+
+/* ═══════════════════════════════════════
+   DOM HELPERS
+═══════════════════════════════════════ */
+function el(id){return document.getElementById(id);}
+function val(id){var e=el(id);return e?e.value.trim():'';}
+function setText(id,txt){var e=el(id);if(e)e.textContent=txt||'—';}
+function mk(tag,cls){var e=document.createElement(tag);if(cls)e.className=cls;return e;}
+function scrollTop(){window.scrollTo({top:0,behavior:'smooth'});}
+
+/* ═══════════════════════════════════════
+   PHASE 1 RENDERING
+═══════════════════════════════════════ */
+function updateDots(){
+  var dotsEl=el('sn-dots');dotsEl.innerHTML='';
+  for(var i=0;i<SCENARIOS.length;i++){var d=mk('div','sn-dot'+(scenariosDone.indexOf(i)>-1?' done':(i===currentScenario?' active':'')));dotsEl.appendChild(d);}
+  el('sn-count').textContent='Scenario '+(currentScenario+1)+' of '+SCENARIOS.length;
+}
+
+function renderScenario(idx){
+  var s=SCENARIOS[idx];
+  var container=el('scenario-container');
+  var headerDiv=mk('div');headerDiv.style.marginBottom='14px';
+  var tag=mk('span','concept-tag');tag.textContent=s.emoji+' Concept: '+s.concept;headerDiv.appendChild(tag);
+  var titleDiv=mk('div','sc-title');titleDiv.textContent=s.title;headerDiv.appendChild(titleDiv);
+  var scBox=mk('div','scenario-box');
+  var h3=mk('h3');h3.textContent='Business Scenario: '+s.company;scBox.appendChild(h3);
+  var ctxP=mk('p');ctxP.textContent=s.context;scBox.appendChild(ctxP);
+  var tbl=mk('table','exp-table');var thead=mk('thead');var hrow=mk('tr');
+  s.table.headers.forEach(function(h){var th=mk('th');th.textContent=h;hrow.appendChild(th);});
+  thead.appendChild(hrow);tbl.appendChild(thead);
+  var tbody=mk('tbody');
+  s.table.rows.forEach(function(row){var tr=mk('tr');row.forEach(function(cell){var td=mk('td');td.textContent=cell;tr.appendChild(td);});tbody.appendChild(tr);});
+  tbl.appendChild(tbody);scBox.appendChild(tbl);
+  var followP=mk('p','sc-followup');followP.textContent=s.followup;scBox.appendChild(followP);
+  var flawDiv=mk('div','flaw-prompt');
+  var qP=mk('p','flaw-q');qP.textContent='🔍 '+s.question;flawDiv.appendChild(qP);
+  var chipsDiv=mk('div','flaw-chips');
+  var hintP=mk('p','wrong-hint');hintP.textContent=s.wrongHint;
+  var lessonBox=mk('div','lesson-box');
+  var ltag=mk('div','lesson-tag');ltag.textContent='✅ Correct! Key Concept Unlocked';lessonBox.appendChild(ltag);
+  var lc=mk('div','lesson-concept');lc.textContent=s.concept2;lessonBox.appendChild(lc);
+  var lb=mk('p','lesson-body');lb.textContent=s.lesson;lessonBox.appendChild(lb);
+  var lr=mk('div','lesson-rule');lr.textContent=s.rule;lessonBox.appendChild(lr);
+  var nextRow=mk('div','btn-row');nextRow.style.display='none';
+  s.options.forEach(function(opt,i){
+    var btn=mk('button','flaw-chip');btn.textContent=opt;
+    (function(oi){btn.addEventListener('click',function(){handleChip(idx,oi,s.correct,chipsDiv,hintP,lessonBox,nextRow);});})(i);
+    chipsDiv.appendChild(btn);
+  });
+  flawDiv.appendChild(chipsDiv);flawDiv.appendChild(hintP);
+  if(idx<SCENARIOS.length-1){var nb=mk('button','btn btn-primary');nb.textContent='Next Scenario →';nb.addEventListener('click',function(){currentScenario++;renderScenario(currentScenario);el('scenario-container').scrollIntoView({behavior:'smooth',block:'start'});});nextRow.appendChild(nb);}
+  else{var dm=mk('p');dm.style.cssText='color:var(--success);font-weight:700;font-size:15px;padding:10px 0';dm.textContent='🎓 All '+SCENARIOS.length+' scenarios complete! You now recognize the most common experiment design failures in business research. You\'re ready for the next phase.';nextRow.appendChild(dm);}
+  container.innerHTML='';
+  container.appendChild(headerDiv);container.appendChild(scBox);container.appendChild(flawDiv);container.appendChild(lessonBox);container.appendChild(nextRow);
+  updateDots();
+}
+
+function handleChip(scenarioIdx,clickedIdx,correctIdx,chipsDiv,hintP,lessonBox,nextRow){
+  var chips=chipsDiv.querySelectorAll('.flaw-chip');
+  if(clickedIdx===correctIdx){
+    chips.forEach(function(c){c.disabled=true;});chips[clickedIdx].classList.add('correct');
+    lessonBox.classList.add('show');nextRow.style.display='flex';hintP.classList.remove('show');
+    if(scenariosDone.indexOf(scenarioIdx)===-1)scenariosDone.push(scenarioIdx);
+    updateDots();
+    if(scenarioIdx===SCENARIOS.length-1)el('phase1-continue').style.display='flex';
+  } else {
+    chips[clickedIdx].classList.add('wrong');hintP.classList.add('show');
+    var wc=chips[clickedIdx];setTimeout(function(){wc.classList.remove('wrong');},950);
+  }
+}
+
+/* ═══════════════════════════════════════
+   PHASE 1.5 RENDERING
+═══════════════════════════════════════ */
+function updateP15Dots(){
+  var dotsEl=el('p15-dots');dotsEl.innerHTML='';
+  for(var i=0;i<P15.length;i++){var d=mk('div','p15-dot'+(p15Done.indexOf(i)>-1?' done':(i===p15Current?' active':'')));dotsEl.appendChild(d);}
+}
+
+function appendP15Section(idx){
+  var section=P15[idx];
+  var container=el('p15-container');
+
+  // Section divider
+  if(idx>0){var div=mk('div','p15-section-divider');var lbl=mk('div','p15-divider-label');lbl.textContent='Section '+section.sectionNum+' Unlocked';div.appendChild(lbl);container.appendChild(div);}
+
+  // Brief section
+  var bs=mk('div','brief-section');
+  var bsh=mk('div','brief-section-header');
+  var bst=mk('div','bs-title');bst.textContent=section.sectionTitle;bsh.appendChild(bst);
+  var bsbadge=mk('div','bs-badge');bsbadge.textContent='✓ Analyzed';bsh.appendChild(bsbadge);
+  bs.appendChild(bsh);
+  var bsbody=mk('div','brief-body');
+  section.buildBrief(bsbody);
+  bs.appendChild(bsbody);
+  container.appendChild(bs);
+
+  // Analysis checkpoint
+  var ap=mk('div','analysis-prompt');
+  var atag=mk('div','analysis-tag');atag.textContent='🔬 '+section.qLabel;ap.appendChild(atag);
+  var aq=mk('p','analysis-q');aq.textContent=section.question;ap.appendChild(aq);
+  var achipsDiv=mk('div','analysis-chips');
+  var ahintP=mk('p','wrong-hint');ahintP.textContent=section.wrongHint;
+  var alessonBox=mk('div','lesson-box');
+  var altag=mk('div','lesson-tag');altag.textContent='✅ Correct! Key Takeaway';alessonBox.appendChild(altag);
+  var alb=mk('p','lesson-text');alb.textContent=section.lesson;alessonBox.appendChild(alb);
+  var anextRow=mk('div','btn-row');anextRow.style.display='none';
+
+  section.options.forEach(function(opt,i){
+    var btn=mk('button','analysis-chip');btn.textContent=opt;
+    (function(oi){btn.addEventListener('click',function(){handleP15Chip(idx,oi,section.correct,achipsDiv,ahintP,alessonBox,anextRow,bs);});})(i);
+    achipsDiv.appendChild(btn);
+  });
+  ap.appendChild(achipsDiv);ap.appendChild(ahintP);
+
+  if(idx<P15.length-1){var nb=mk('button','btn btn-primary');nb.textContent='Continue Reading →';nb.addEventListener('click',function(){p15Current++;appendP15Section(p15Current);nb.parentElement.scrollIntoView({behavior:'smooth',block:'start'});updateP15Dots();});anextRow.appendChild(nb);}
+  else{var dm=mk('p');dm.style.cssText='color:var(--success);font-weight:700;font-size:15px;padding:10px 0';dm.textContent='🎓 Analysis complete! You\'ve examined every component of a real business experiment. You\'re ready to design your own.';anextRow.appendChild(dm);}
+
+  container.appendChild(ap);container.appendChild(alessonBox);container.appendChild(anextRow);
+  updateP15Dots();
+}
+
+function handleP15Chip(secIdx,clickedIdx,correctIdx,chipsDiv,hintP,lessonBox,nextRow,briefSection){
+  var chips=chipsDiv.querySelectorAll('.analysis-chip');
+  if(clickedIdx===correctIdx){
+    chips.forEach(function(c){c.disabled=true;});chips[clickedIdx].classList.add('correct');
+    lessonBox.classList.add('show');nextRow.style.display='flex';hintP.classList.remove('show');
+    briefSection.classList.add('analyzed');
+    if(p15Done.indexOf(secIdx)===-1)p15Done.push(secIdx);
+    updateP15Dots();
+    if(secIdx===P15.length-1)el('p15-continue').style.display='flex';
+  } else {
+    chips[clickedIdx].classList.add('wrong');hintP.classList.add('show');
+    var wc=chips[clickedIdx];setTimeout(function(){wc.classList.remove('wrong');},950);
+  }
+}
+
+/* ═══════════════════════════════════════
+   PHASE 2 STEP NAV
+═══════════════════════════════════════ */
+function updateProgress(step){
+  document.querySelectorAll('.progress-step').forEach(function(d,i){
+    var n=i+1;d.classList.remove('active','done');
+    if(n<step)d.classList.add('done');else if(n===step)d.classList.add('active');
+    d.querySelector('.step-dot').textContent=n<step?'✓':n;
+  });
+}
+function showStep(step){
+  document.querySelectorAll('.form-step').forEach(function(s){s.classList.remove('active');});
+  el('step-'+step).classList.add('active');updateProgress(step);
+  el('phase2-card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function validate(step){
+  var ok=false;
+  if(step===1)ok=val('s1-q')&&val('s1-why')&&val('s1-cust')&&val('s1-metric');
+  if(step===2)ok=val('s2-if')&&val('s2-then')&&val('s2-because')&&val('s2-null')&&val('s2-alt');
+  if(step===3)ok=val('s3-ind')&&val('s3-dep')&&val('s3-ctrl')&&val('s3-conf');
+  if(step===4)ok=selectedType&&val('s4-rat');
+  if(step===5)ok=selectedRand&&val('s5-rat');
+  if(step===6)ok=val('s6-aud')&&val('s6-size')&&val('s6-rec')&&val('s6-env');
+  if(step===7)ok=val('s7-eth')&&val('s7-inc');
+  if(step===8)ok=val('s8-fail').length>=100;
+  var vm=el('v'+step);if(vm){if(ok)vm.classList.remove('show');else vm.classList.add('show');}
+  return !!ok;
+}
+
+/* ═══════════════════════════════════════
+   REPORT
+═══════════════════════════════════════ */
+function generateReport(){
+  el('r-date').textContent=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  setText('r-q',val('s1-q'));setText('r-why',val('s1-why'));setText('r-cust',val('s1-cust'));setText('r-metric',val('s1-metric'));
+  el('r-hyp').textContent='"If '+val('s2-if')+' — then '+val('s2-then')+' — because '+val('s2-because')+'"';
+  setText('r-null',val('s2-null'));setText('r-alt',val('s2-alt'));
+  setText('r-ind',val('s3-ind'));setText('r-dep',val('s3-dep'));setText('r-ctrl',val('s3-ctrl'));setText('r-conf',val('s3-conf'));
+  setText('r-type',selectedType||'—');setText('r-type-rat',val('s4-rat'));
+  setText('r-rand',selectedRand||'—');setText('r-rand-rat',val('s5-rat'));
+  setText('r-aud',val('s6-aud'));setText('r-size',val('s6-size'));setText('r-rec',val('s6-rec'));setText('r-env',val('s6-env'));
+  var be=el('r-eth-badges');be.innerHTML='';
+  if(checkedEthics.length===0){be.textContent='No items confirmed';}
+  else{checkedEthics.slice().sort(function(a,b){return a-b;}).forEach(function(i){var b=mk('span','rpt-badge');b.textContent='✓ '+(ethicsLabels[i]||'Confirmed');be.appendChild(b);});}
+  setText('r-eth',val('s7-eth'));setText('r-inc',val('s7-inc'));setText('r-fail',val('s8-fail'));
+  el('report-output').classList.add('show');
+  el('btn-gen-report').disabled=true;el('btn-gen-report').textContent='✓ Report Generated';
+  setTimeout(function(){el('report-output').scrollIntoView({behavior:'smooth',block:'start'});},200);
+}
+
+/* ═══════════════════════════════════════
+   BOOT
+═══════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', function(){
+
+  renderScenario(0);
+
+  /* Phase 1 → Phase 1.5 */
+  el('btn-to-phase15').addEventListener('click',function(){
+    el('phase1-card').style.display='none';
+    el('phase15-card').style.display='block';
+    scrollTop();
+    if(p15Done.length===0&&el('p15-container').children.length===0){
+      appendP15Section(0);
+    }
+  });
+
+  /* Phase 1.5 → Phase 2 */
+  el('btn-p15-to-p2').addEventListener('click',function(){
+    el('phase15-card').style.display='none';
+    el('phase2-card').style.display='block';
+    scrollTop();
+  });
+
+  /* Phase 2 step nav */
+  el('s1-next').addEventListener('click',function(){if(validate(1))showStep(2);});
+  el('s2-back').addEventListener('click',function(){showStep(1);});
+  el('s2-next').addEventListener('click',function(){if(validate(2))showStep(3);});
+  el('s3-back').addEventListener('click',function(){showStep(2);});
+  el('s3-next').addEventListener('click',function(){if(validate(3))showStep(4);});
+  el('s4-back').addEventListener('click',function(){showStep(3);});
+  el('s4-next').addEventListener('click',function(){if(validate(4))showStep(5);});
+  el('s5-back').addEventListener('click',function(){showStep(4);});
+  el('s5-next').addEventListener('click',function(){if(validate(5))showStep(6);});
+  el('s6-back').addEventListener('click',function(){showStep(5);});
+  el('s6-next').addEventListener('click',function(){if(validate(6))showStep(7);});
+  el('s7-back').addEventListener('click',function(){showStep(6);});
+  el('s7-next').addEventListener('click',function(){
+    if(validate(7)){el('phase2-card').style.display='none';el('phase3-card').style.display='block';scrollTop();}
+  });
+
+  /* Type cards */
+  document.querySelectorAll('.type-card').forEach(function(card){
+    card.addEventListener('click',function(){
+      document.querySelectorAll('.type-card').forEach(function(c){c.classList.remove('sel');});
+      card.classList.add('sel');selectedType=card.getAttribute('data-type');
+    });
+  });
+
+  /* Rand cards */
+  document.querySelectorAll('.rand-card').forEach(function(card){
+    card.addEventListener('click',function(){
+      document.querySelectorAll('.rand-card').forEach(function(c){c.classList.remove('sel');});
+      card.classList.add('sel');selectedRand=card.getAttribute('data-rand');
+    });
+  });
+
+  /* Ethics */
+  document.querySelectorAll('.eth-item').forEach(function(item){
+    item.addEventListener('click',function(){
+      item.classList.toggle('on');
+      var idx=parseInt(item.getAttribute('data-ei'),10);
+      var pos=checkedEthics.indexOf(idx);
+      if(item.classList.contains('on')){if(pos===-1)checkedEthics.push(idx);}
+      else{if(pos>-1)checkedEthics.splice(pos,1);}
+    });
+  });
+
+  /* Phase 3 */
+  el('btn-back-to-p2').addEventListener('click',function(){
+    el('phase3-card').style.display='none';el('phase2-card').style.display='block';showStep(7);
+  });
+  el('btn-to-phase4').addEventListener('click',function(){
+    if(validate(8)){el('phase3-card').style.display='none';el('phase4-card').style.display='block';scrollTop();}
+  });
+
+  /* Phase 4 */
+  el('btn-gen-report').addEventListener('click',generateReport);
+  el('btn-print').addEventListener('click',function(){window.print();});
+
+});
+</script>
+</body>
+</html>
